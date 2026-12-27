@@ -154,3 +154,5 @@ jobs:
           echo "$HOME/bin" >> "$GITHUB_PATH"
       - name: promtool check rules
         run: promtool check rules observability/alert-rules.yml
+      - name: promtool test rules
+        run: promtool test rules observability/alert-rules-test.yml

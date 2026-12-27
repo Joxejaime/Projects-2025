@@ -14,7 +14,7 @@ Four rules, most of them learned the hard way:
   3. Every dependency in a requirements file is pinned with `==`. An unbounded `ruff` turns CI
      red on someone else's release schedule.
 
-  4. Every Ansible collection in a `requirements.yml` names one exact version. Galaxy installs the
+  4. Every Ansible collection in a `requirements.yml` names one exact version or commit. Ansible installs the
      newest release otherwise, and these collections run as root on the server being recovered.
 
 Dependabot has twice proposed changes that would undo rule 1, because its branch was cut before
@@ -110,8 +110,8 @@ def check_requirements(root: pathlib.Path) -> list[str]:
     return problems
 
 
-COLLECTION_RE = re.compile(r"^\s*-\s*(?:name:\s*)?([\w.]+)")
-EXACT_VERSION_RE = re.compile(r"^\s*version:\s*[\"']?\d+\.\d+\.\d+[\"']?\s*(?:#.*)?$")
+COLLECTION_RE = re.compile(r"^\s*-\s*(?:name:\s*)?([\w./:-]+)")
+EXACT_VERSION_RE = re.compile(r"^\s*version:\s*[\"']?(?:\d+\.\d+\.\d+|[0-9a-f]{40})[\"']?\s*(?:#.*)?$")
 
 
 def check_collections(root: pathlib.Path) -> list[str]:

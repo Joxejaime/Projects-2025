@@ -150,7 +150,7 @@ flowchart TB
     trigger(["Push or pull request<br/>touching this project"])
     verify["Job: verify<br/>104 tests, three recovery drills,<br/>incident replays"]
     tf["Job: terraform<br/>backup bucket module"]
-    prom["Job: prometheus-rules<br/>promtool check rules"]
+    prom["Job: prometheus-rules<br/>promtool check and test rules"]
     drafts[("Postmortem drafts<br/>kept as an artifact")]
     ok(["Checks complete"])
     trigger --> verify --> drafts --> ok

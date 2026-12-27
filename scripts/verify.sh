@@ -98,7 +98,10 @@ if need ruff "ruff lint (08)"; then
 fi
 run "playbook validation (08)" in_dir $D python3 -m drpilot check
 if need_mod pytest "pytest (08, needs PostgreSQL)"; then run "pytest (08)" in_dir $D python3 -m pytest -q; fi
-if need promtool "promtool check rules (08)"; then run "promtool check rules (08)" promtool check rules $D/observability/rules/drpilot.rules.yml; fi
+if need promtool "promtool rules (08)"; then
+  run "promtool check rules (08)" promtool check rules $D/observability/alert-rules.yml
+  run "promtool test rules (08)" promtool test rules $D/observability/alert-rules-test.yml
+fi
 
 echo "== supply chain"
 run "actions SHA-pinned, dependencies ==" python3 -I scripts/check_supply_chain.py
