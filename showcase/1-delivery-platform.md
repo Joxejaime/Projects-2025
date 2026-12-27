@@ -32,8 +32,7 @@ Argo CD has synced dev and production only on throwaway kind clusters in CI, nev
 burn-rate alert fires only on the Compose stack in CI; on FutIn twelve burn-rate alarms (six on dev, six on production) are deployed and none has fired.
 03's manual `promote` job failed at its last step on its first run, because of a repository setting. On 2026-12-20 it ran end to
 end and opened its own pull request, [#141](https://github.com/Joxejaime/devops-portfolio/pull/141), which was merged after its checks passed.
-[The portfolio guide](../projects/00-start-here/docs/PORTFOLIO-GUIDE.md) is the plan for converting each of
-those into evidence.
+[Open gaps](../projects/00-start-here/docs/OPEN-GAPS.md) says what would prove each of those.
 
 ## What the pipeline caught
 
