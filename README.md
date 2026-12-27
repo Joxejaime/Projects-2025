@@ -349,8 +349,8 @@ request merged the same day after its checks passed. Signing is proven (the `pub
 Verification is proven too: 03's `verify-published-image` job runs `cosign verify` against the newest image that 01
 published on `main`.
 
-[`projects/00-start-here/docs/PORTFOLIO-GUIDE.md`](projects/00-start-here/docs/PORTFOLIO-GUIDE.md) is the plan to turn
-each of these gaps into evidence.
+[`projects/00-start-here/docs/OPEN-GAPS.md`](projects/00-start-here/docs/OPEN-GAPS.md) lists every open gap, what would
+prove it, and what it waits for.
 
 [`ENGINEERING-NOTES.md`](projects/00-start-here/docs/ENGINEERING-NOTES.md) describes three problems from this work
 where the reasoning was more important than the patch: a Docker layer model that was wrong, a lint rule worth
