@@ -63,7 +63,7 @@ that was refused and escalated rather than restored. A fourth drill loses [the w
 All three workflows run on GitHub and pass: 52 tests, an image build and HIGH/CRITICAL scan, and a compose-stack
 provider-outage drill for 05; 45 tests including live chaos experiments against the running demo service, plus
 `promtool check rules`, for 07; and lint, playbook validation and the 104-test real-PostgreSQL suite for 08 (103 pass, 1
-skipped in CI). CI also runs 08's three recovery drills end to end on every change and keeps their postmortem drafts as
+skipped in CI), and 5 alert-rule scenarios. CI also runs 08's three recovery drills end to end on every change and keeps their postmortem drafts as
 build artifacts. In 05's CI drill the primary provider fails every call, all requests are still answered through the
 fallback, `PrimaryProviderCircuitOpen` fires 65 s after the fault and resolves after recovery. The 180-request run quoted
 above was the first, local run, and its evidence is committed.
@@ -78,7 +78,7 @@ Rebuilding a server with Ansible has passed once on a real product, on dev only.
 with and without Ansible, before and after fixes ([the drills](../projects/02-aws-terraform-platform/docs/futin-drill-2026-12-21.md)). Its copy of the
 roles first skipped the restore on seeded demo data and still reported success. After fixes it had the data back and checked 7:50
 after the failure, with no manual fix, against 12:52 for FutIn's scripts on the same setup. Most of that gap is the scripts
-redeploying through the whole CI pipeline, not Ansible, and each figure is one run. drpilot has not driven a rebuild on AWS. CI syntax-checks 08's alert rules with `promtool check rules`, which proves they parse, not that they fire correctly. 07's
+redeploying through the whole CI pipeline, not Ansible, and each figure is one run. drpilot has not driven a rebuild on AWS. 08's three alert rules fire at the right minute on replayed metrics (5 `promtool test rules` scenarios in CI), but have not run in a live Prometheus. 07's
 rules do fire: since 2026-12-20 CI holds each fault for 15 minutes, and the pages reached Alertmanager after 159 s (errors) and
 138 s (latency) with two minutes of history, and after 223 s and 339 s with an hour of it. The pager is a placeholder.
 
