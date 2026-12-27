@@ -1,8 +1,15 @@
-# Exact versions only: scripts/check_supply_chain.py fails on a range.
+# Exact commits only: scripts/check_supply_chain.py fails on anything else but an exact version.
+# From GitHub, not Ansible Galaxy: a Galaxy outage on 2026-12-27 stopped every recovery drill in CI.
 collections:
-  - name: amazon.aws # the Session Manager connection and the EC2 inventory
-    version: 12.2.0
-  - name: ansible.posix # the JSON output that project 08 turns into a postmortem
-    version: 2.2.2
-  - name: community.docker
-    version: 5.4.2
+  - name: https://github.com/ansible-collections/amazon.aws.git # the Session Manager connection and the EC2 inventory
+    type: git
+    version: f0a5a5eb42e381cf1783d93ebc819cd385c82ee7 # 12.2.0
+  - name: https://github.com/ansible-collections/ansible.posix.git # the JSON output that project 08 turns into a postmortem
+    type: git
+    version: e98d9a0756458be1ac710988498000973889075c # 2.2.2
+  - name: https://github.com/ansible-collections/community.docker.git
+    type: git
+    version: ade613b433b4511d918141ad926b88b5c623a207 # 5.4.2
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git # community.docker needs it
+    type: git
+    version: 5f70dd8678885157cb186e8b64382a30cab3e12f # 1.1.5

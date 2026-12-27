@@ -146,6 +146,12 @@ class CollectionPinning(Sandbox):
     def test_range_is_caught(self) -> None:
         self.assertEqual(len(self.collections('  - name: a.b\n    version: ">=1.2.3"\n')), 1)
 
+    def test_a_git_collection_needs_a_full_commit(self) -> None:
+        entry = "  - name: https://example.com/a.b.git\n    type: git\n    version: "
+        self.assertEqual(self.collections(entry + "0" * 40 + " # 1.2.3\n"), [])
+        self.assertIn("a.b.git", self.collections(entry + "main\n")[0])
+        self.assertEqual(len(self.collections(entry + "0" * 7 + "\n")), 1)
+
     def test_a_later_version_does_not_cover_an_earlier_collection(self) -> None:
         problems = self.collections("  - name: a.b\n  - name: c.d\n    version: 1.2.3\n")
         self.assertEqual(len(problems), 1)
