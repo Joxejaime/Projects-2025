@@ -1,7 +1,7 @@
 # GitLab CI port of .github/workflows/01-secure-cicd.yml: the same gates, in GitLab's own terms.
 # The repository lives on GitHub, so GitLab finds this file only if a GitLab project mirrors the repo and sets
 # Settings > CI/CD > "CI/CD configuration file" to projects/01-secure-cicd-pipeline/.gitlab-ci.yml.
-# What has run, and what has not, is in docs/gitlab-ci.md.
+# What has run, and what has not, is in the "Verification status" table of README.md.
 
 stages: [test, build, scan, publish]
 
@@ -129,12 +129,19 @@ publish:
   id_tokens:
     SIGSTORE_ID_TOKEN: # keyless signing: cosign trades this GitLab OIDC token for a short-lived certificate
       aud: sigstore
+  variables:
+    COSIGN_VERSION: v2.6.1 # the version the GitHub job's installer uses
+    COSIGN_SHA256: 064954c5d8c7e3b28188eee5b1727b31c411550bc5fefd41aa672d3c761d103a
   script:
-    # shortcut: cosign comes from Alpine's package, so its version follows the image; pin it if this job runs for real.
-    - apk add --no-cache cosign
+    - wget -qO /usr/local/bin/cosign "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64"
+    - echo "$COSIGN_SHA256  /usr/local/bin/cosign" | sha256sum -c -
+    - chmod +x /usr/local/bin/cosign
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker load -i "$IMAGE_TAR"
     - docker tag release-tracker:ci "$CI_REGISTRY_IMAGE/release-tracker:$CI_COMMIT_SHA"
     - docker push "$CI_REGISTRY_IMAGE/release-tracker:$CI_COMMIT_SHA"
     - DIGEST=$(docker inspect --format '{{index .RepoDigests 0}}' "$CI_REGISTRY_IMAGE/release-tracker:$CI_COMMIT_SHA")
     - cosign sign --yes "$DIGEST"
+    # The same proof 03 asks of the GitHub image: signed by this pipeline file, on this branch.
+    - cosign verify "$DIGEST" --certificate-oidc-issuer "$CI_SERVER_URL"
+      --certificate-identity "$CI_SERVER_URL/$CI_PROJECT_PATH//$CI_CONFIG_PATH@refs/heads/$CI_COMMIT_BRANCH"
