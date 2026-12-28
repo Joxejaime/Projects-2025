@@ -31,6 +31,9 @@ drill-fail: ## The only snapshot has rotted: recovery must refuse to restore it 
 
 drills: drill drill-poisoned drill-fail ## All three drills
 
+alert-drill: ## The same failures, found by a live Prometheus and Alertmanager (Linux, Docker, about 8 minutes)
+	$(PY) scripts/alert_drill.py --out state/alert-drill
+
 replay: ## Replay a sample Alertmanager incident offline (no playbook matches: shows the escalation path)
 	$(PY) -m drpilot replay examples/replica-lag-firing.json examples/replica-lag-resolved.json --state state/incidents --postmortems state/postmortems
 
@@ -40,4 +43,4 @@ replay-futin: ## Replay FutIn's three production alarms of 2026-12-10 (see postm
 serve: ## Run the webhook receiver on :9095 (set DRPILOT_TOKEN to require a bearer token)
 	$(PY) -m drpilot serve --port 9095 --state state/incidents --postmortems state/postmortems
 
-.PHONY: help install test test-all lint check drill drill-poisoned drill-fail drills replay replay-futin serve
+.PHONY: help install test test-all lint check drill drill-poisoned drill-fail drills alert-drill replay replay-futin serve
