@@ -8,7 +8,10 @@ it needs on top:
 | `alert-rules.yml` | 04's Prometheus rule files | `OrdersDataUnhealthy`, `BackupRestoreTestFailing`, `BackupRestoreTestStale` |
 | `alert-rules-test.yml` | nothing (CI runs it) | `promtool test rules` scenarios: each alert fires at its limit, and not a minute before |
 | `alertmanager-snippet.yml` | 04's `alertmanager.yml` | route alerts labelled `autoremediate="true"` to drpilot, with `continue: true` so humans are still paged |
-| `prometheus-snippet.yml` | 04's `prometheus.yml` | scrape the orders service |
+| `prometheus-snippet.yml` | 04's `prometheus.yml` | scrape the orders service, and node_exporter for the restore-test metrics |
+
+CI merges these files into 04's and runs them live on every change (`scripts/alert_drill.py`,
+[result](../README.md#real-alerts-start-the-recovery)).
 
 04's own alerts that drpilot has playbooks for (`TargetDown`, `CrashLooping` on `release-tracker`) are matched by the
 playbooks in `../playbooks/` and need no new rules; `tests/test_config.py` checks that those alert names and labels still

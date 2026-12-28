@@ -1,6 +1,6 @@
 # Open gaps, and what would close each one
 
-Written on 2026-12-27. The [main README](../../../README.md#what-is-proven-and-what-is-not) says what is proven. This page
+Written on 2026-12-27, updated on 2026-12-28. The [main README](../../../README.md#what-is-proven-and-what-is-not) says what is proven. This page
 says what is not, what would prove it, and what it waits for. A gap leaves this page only when the test has run and its
 result is in the project's own table.
 
@@ -19,8 +19,9 @@ result is in the project's own table.
 | 03: Argo CD on a cluster that stays up | A small cluster that syncs from `main` for weeks, with one upgrade and one rollback | A monthly cost. CI uses temporary kind clusters until then |
 | 04: logs and traces on a real product | Send FutIn's logs and traces to a backend, and follow one real failed request | Work in FutIn's private repository |
 | 08: `drpilot` driving a rebuild on AWS | `host-rebuild-dev` started by an alert, not by hand | A small AWS cost |
-| 08: its alert rules in a live Prometheus and Alertmanager | Load them in 04's Compose stack and lose the orders data | Work only |
+| 02: an apply with AWS provider 6 | Apply `envs/prod` again with `scripts/aws_drill.sh`, then destroy it | A small AWS cost. The runs so far used provider 5 |
 | 05 and 06: their Terraform used by a product | A service that runs on it for weeks | FutIn at 5,000 users, when it needs them |
+| FutIn: Sign in with Google with the real provider | One completed sign-in on futin.app, with its date | A person with a Google account |
 
 ## Only real use can prove it
 

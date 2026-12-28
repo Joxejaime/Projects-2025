@@ -99,7 +99,7 @@ def start_containers(etc: Path, metrics: Path) -> None:
     )
     hosts = [arg for host in HOSTS for arg in ("--add-host", f"{host}:127.0.0.1")]
     for name, (image, volume, command) in zip(CONTAINERS, runs, strict=True):
-        subprocess.run(["docker", "run", "--detach", "--name", name, "--network", "host", *hosts, "--volume", volume, image, *command], check=True)
+        subprocess.run(["docker", "run", "--quiet", "--detach", "--name", name, "--network", "host", *hosts, "--volume", volume, image, *command], check=True)
 
 
 def wait_for_targets() -> None:

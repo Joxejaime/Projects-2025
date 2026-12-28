@@ -56,7 +56,8 @@ fiction.
 postmortem drafts are committed — a clean restore, a poisoned backup that was skipped, and a rotted backup
 that was refused and escalated rather than restored. A fourth drill loses [the whole server](../projects/08-disaster-recovery-autopilot/README.md#losing-the-whole-server):
 02's Ansible roles rebuild it and the data comes back from a snapshot, on containers in CI, and once by hand on AWS
-([381 s](../projects/02-aws-terraform-platform/docs/dev-host-drill.md)).
+([381 s](../projects/02-aws-terraform-platform/docs/dev-host-drill.md)). In a fifth, real alerts do the calling: the orders tables are dropped, 04's Prometheus
+and Alertmanager notice, and drpilot has the snapshot's orders back and checked 85 s after the loss ([one run on GitHub, 2026-12-28](../projects/08-disaster-recovery-autopilot/README.md#real-alerts-start-the-recovery)).
 
 ## Proven
 
@@ -78,7 +79,7 @@ Rebuilding a server with Ansible has passed once on a real product, on dev only.
 with and without Ansible, before and after fixes ([the drills](../projects/02-aws-terraform-platform/docs/futin-drill-2026-12-21.md)). Its copy of the
 roles first skipped the restore on seeded demo data and still reported success. After fixes it had the data back and checked 7:50
 after the failure, with no manual fix, against 12:52 for FutIn's scripts on the same setup. Most of that gap is the scripts
-redeploying through the whole CI pipeline, not Ansible, and each figure is one run. drpilot has not driven a rebuild on AWS. 08's three alert rules fire at the right minute on replayed metrics (5 `promtool test rules` scenarios in CI), but have not run in a live Prometheus. 07's
+redeploying through the whole CI pipeline, not Ansible, and each figure is one run. drpilot has not driven a rebuild on AWS. Two of 08's three alert rules have fired in a live Prometheus, on one machine in CI; the third needs 36 hours and has run on replayed metrics only. 07's
 rules do fire: since 2026-12-20 CI holds each fault for 15 minutes, and the pages reached Alertmanager after 159 s (errors) and
 138 s (latency) with two minutes of history, and after 223 s and 339 s with an hour of it. The pager is a placeholder.
 

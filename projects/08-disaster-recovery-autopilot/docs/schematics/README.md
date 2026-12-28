@@ -138,19 +138,19 @@ flowchart LR
 
 ## Delivery pipeline (GitHub Actions)
 
-.github/workflows/08-disaster-recovery-autopilot.yml at the repository root. The verify job runs the tests and all three recovery drills against a real PostgreSQL server, replays a sample incident and the FutIn alarms, and keeps the postmortem drafts as an artifact. The Terraform module is validated, not applied.
+.github/workflows/08-disaster-recovery-autopilot.yml at the repository root. The verify job runs the tests and all three recovery drills against a real PostgreSQL server, replays a sample incident and the FutIn alarms, and keeps the postmortem drafts as an artifact. The alert-drill job runs project 04's Prometheus and Alertmanager with these rules and lets two real alerts start the recovery. The Terraform module is validated, not applied.
 
 ```mermaid
 %% title: Delivery pipeline (GitHub Actions)
 %% headline: Every change has to recover a real database
 %% takeaway: CI runs three recovery drills against PostgreSQL and keeps the drafts it wrote.
 %% legend: entry=Trigger,app=Verify job,cloud=Terraform job,guard=Prometheus job,data=Artifact,ok=Checks complete
-%% caption: .github/workflows/08-disaster-recovery-autopilot.yml at the repository root. The verify job runs the tests and all three recovery drills against a real PostgreSQL server, replays a sample incident and the FutIn alarms, and keeps the postmortem drafts as an artifact. The Terraform module is validated, not applied.
+%% caption: .github/workflows/08-disaster-recovery-autopilot.yml at the repository root. The verify job runs the tests and all three recovery drills against a real PostgreSQL server, replays a sample incident and the FutIn alarms, and keeps the postmortem drafts as an artifact. The alert-drill job runs project 04's Prometheus and Alertmanager with these rules and lets two real alerts start the recovery. The Terraform module is validated, not applied.
 flowchart TB
     trigger(["Push or pull request<br/>touching this project"])
     verify["Job: verify<br/>104 tests, three recovery drills,<br/>incident replays"]
     tf["Job: terraform<br/>backup bucket module"]
-    prom["Job: prometheus-rules<br/>promtool check and test rules"]
+    prom["Jobs: prometheus-rules, alert-drill<br/>promtool tests, then two live alerts"]
     drafts[("Postmortem drafts<br/>kept as an artifact")]
     ok(["Checks complete"])
     trigger --> verify --> drafts --> ok
