@@ -129,8 +129,9 @@ afterwards. Check current AWS pricing before leaving anything running.
 | `terraform plan` / `apply` in this repository's CI | **Skipped here**, because no AWS role is configured for this repository. Plan and apply run in FutIn's account (next row). |
 | Applied to a real AWS account (FutIn, private repository) | **Yes, adjusted to its needs, and running.** The network module (with NAT and flow logs made optional), the state-bucket and OIDC bootstrap and the OIDC deploy role were applied to a real AWS account and deployed through by GitHub Actions. The first apply failed on two provider details `validate` cannot see (a `for_each` keyed on a value known only after apply, and an apostrophe AWS rejects in a rule description), and the first deploy failed until the role trusted GitHub's repository-id form of the OIDC subject. One server per environment takes the place of the ECS service and multi-AZ layout until the product's written scale-up conditions are met. Its copy of the Ansible roles failed its first dev drill on 2026-12-21, was fixed, and [passed](docs/futin-drill-2026-12-21.md) the same night (one run, on dev). |
 
-The AWS provider is pinned to `~> 5.80` here on purpose. A Dependabot bump to 6.70 failed this project's CI checks,
-so moving to 6.x is a planned migration. Project 05 already runs on 6.x and passes its own checks.
+The AWS provider moved from `~> 5.80` to `~> 6.70` on 2026-12-28, in all seven directories together. One line of code changed:
+`data.aws_region` gives its `region`, because `name` is deprecated in 6.x. `validate` and the 22 module tests pass on 6.75.0.
+**What this does not prove:** an apply. Every AWS run on this page used 5.x.
 
 ### Checkov triage
 The first scan reported 21 findings. None were hidden: every skip sits next to its resource with the reason.

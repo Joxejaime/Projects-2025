@@ -30,8 +30,8 @@ Also drawn: [incident lifecycle](docs/schematics/02-incident-lifecycle.svg), [de
 | 07 SRE lab | Controlled failure experiments | the idea: 08's drills break a real database the same way, but verify *recovery* |
 | **08 (this)** | **Restore, validate, document** | |
 
-Detection is deliberately not rebuilt here. The drills use a 20-line probe loop that stands in for Prometheus and
-Alertmanager; it is not a product feature.
+Detection is deliberately not rebuilt here. `make drills` uses a 20-line probe loop that stands in for Prometheus and
+Alertmanager; it is not a product feature. `make alert-drill` uses the real ones ([below](#real-alerts-start-the-recovery)).
 
 ## What it demonstrates
 
@@ -113,6 +113,32 @@ written after it did not, and the draft says so through its RPO.
 **What this does not prove:** that it works on AWS, or how long that would take. It needs Docker and
 [02's Ansible requirements](../02-aws-terraform-platform/ansible); the [runbook](docs/runbooks/host-lost.md) has the same steps by hand.
 
+### Real alerts start the recovery
+
+`scripts/alert_drill.py` merges this project's rules and snippets into 04's own Prometheus and Alertmanager files, starts both
+at 04's versions, and causes two failures at once. CI does this on every change.
+
+**Result on 2026-12-28**, one run on GitHub ([run](https://github.com/Joxejaime/devops-portfolio/actions/runs/52253000033)). Seconds are from the moment of the failures:
+
+| | Orders tables dropped | Newest snapshot too old |
+|---|---|---|
+| Alert | `OrdersDataUnhealthy` | `BackupRestoreTestFailing` |
+| Alert at `drpilot`, recovery started | 83 s | by 323 s |
+| Recovery verified | 85 s | 323 s |
+| Alert on 04's route for people | 88 s, pager | 348 s, ticket |
+| Alert resolved, incident closed | 113 s | 353 s |
+| What came back | the 5 orders of the snapshot, not the 2 written after it | a new snapshot, restored and checked |
+| Draft | [`…fb1e`](postmortems/drills/20261228-080503-ordersdataunhealthy-fb1e.md) | [`…f598`](postmortems/drills/20261228-080903-backuprestoretestfailing-f598.md) |
+
+- **The wait is most of the outage.** The orders were back 85 s after the loss, and the restore and its checks took 1.6 s of that. The rest is
+  the scrape, the rule's 1-minute `for:` and the routing. The draft says 6.6 s, because Prometheus reports an alert's start after that wait.
+- **People hear about it after the repair.** drpilot's route waits 5 s, the pager's 10 s and the ticket's 30 s. Both messages arrived after the recovery.
+- **A bug found while writing it:** `restore-test` wrote its metrics file readable by its owner only. node_exporter runs as another
+  user and could not have read it, so both backup alerts would have stayed silent. Fixed, with a test.
+
+**What this does not prove:** the same between separate servers, or a person being paged (04's receivers write to a log).
+`BackupRestoreTestStale` was loaded but cannot fire in a drill, because it needs 36 hours without a passing test.
+
 ## Running it for real
 
 ```bash
@@ -183,8 +209,9 @@ is what the RPO check reads.
 | All three drills run end to end against a real PostgreSQL server; their drafts are committed | **AWS:** nothing was applied or stored; the S3 store is tested only against a stand-in `aws` script that checks the commands drpilot issues, not against S3 |
 | Corrupt and poisoned snapshots are skipped; with none left the restore refuses and touches nothing | **`infra-reapply-dev` and `k8s-rollback-crashloop`** run only against stub `terraform`/`kubectl`: argument order, the path into 02/03, and that prod is not matched |
 | A whole server lost and rebuilt, with 02's real Ansible roles, on containers (CI job "Lose a whole server and rebuild it") | **`host-rebuild-dev` driven by drpilot on AWS.** Its steps did run on AWS on 2026-12-21, by hand: a server deleted and rebuilt with its data in 381 s ([02's drill](../02-aws-terraform-platform/docs/dev-host-drill.md)). In FutIn's first dev drill the Ansible restore [failed](../02-aws-terraform-platform/docs/futin-drill-2026-12-21.md) (it skipped itself on seeded demo data, and a backup of wrong data became the newest one); after fixes, it passed ([four runs](../02-aws-terraform-platform/docs/futin-drill-2026-12-21.md), with and without Ansible) |
-| `drpilot serve` rejects unauthenticated webhooks and answers bad input with 400 (tests) | **Prometheus and Alertmanager, live:** the Alertmanager snippet is checked structurally by merging it into 04's real file; neither it nor the alert rules have run in a live Prometheus and Alertmanager |
+| `drpilot serve` rejects unauthenticated webhooks and answers bad input with 400 (tests) | **`BackupRestoreTestStale` firing live:** it needs 36 hours without a passing test, so only its `promtool` test has run |
 | Each of the 3 alert rules fires when it should and not a minute before, with the label that sends it to drpilot or to a person ([5 `promtool test rules` scenarios](observability/alert-rules-test.yml) on replayed metrics, in CI since 2026-12-27) | |
+| **Real alerts start the recovery** (CI job "Alerts drive the recovery, live", 2026-12-28, [run](https://github.com/Joxejaime/devops-portfolio/actions/runs/52253000033)): two of the 3 alerts fired in 04's Prometheus, went through its Alertmanager to `drpilot` and to the route for people, and both recoveries passed their checks | The same between separate servers |
 | Alert rules, playbooks and runbooks agree with each other and with 04's rule files (a test) | **Real incidents:** no outage has affected users. Three real alarms from FutIn's production bring-up were [replayed and compared with the hand-written postmortem](postmortems/evaluations/futin-2026-12-10.md); the times are from CloudWatch's alarm history, the payload format was written for the replay |
 
 **Deployed in a real product and verified every night.** FutIn (private repository) runs this approach, adjusted
@@ -205,7 +232,7 @@ bring-up, was written by hand; [how drpilot's drafts compare with it](postmortem
 
 - One responder with a JSON-file store, one process: a real deployment needs a single leader or a shared store.
 - Prometheus's `startsAt` is when an alert began *firing*, after its `for:` wait, so with real alerts "time to detect"
-  excludes that wait. The drills date impact from the first failed probe.
+  excludes that wait: 6.6 s in the draft for an outage of about 85 s in the [live drill](#real-alerts-start-the-recovery). `make drills` dates impact from the first failed probe.
 - Restores here are logical (`pg_dump`). Large databases need physical backups and point-in-time recovery (WAL
   archiving), which would shrink the RPO from minutes to seconds; that is the next step, not something to bolt on early.
 - No cooldown per playbook: a flapping alert could trigger many restores. Alert-to-action rate limiting comes next.
@@ -218,7 +245,7 @@ bring-up, was written by hand; [how drpilot's drafts compare with it](postmortem
 ## Repository layout
 ```
 drpilot/          responder, playbooks, renderer, webhook server, drill, throwaway PostgreSQL helper
-recovery/         snapshot, restore, validate, restore-test, local and S3 stores   scripts/  recover.py, ansible_recover.py, host_drill.py
+recovery/         snapshot, restore, validate, restore-test, local and S3 stores   scripts/  recover.py, ansible_recover.py, host_drill.py, alert_drill.py
 playbooks/        recovery playbooks (YAML)                demo/           orders service + schema
 observability/    rules and snippets to merge into 04       infra/          backup bucket (Terraform)
 postmortems/      drill drafts, and an evaluation on real alarms   docs/           runbooks, schematics

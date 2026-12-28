@@ -7,11 +7,17 @@ on:
     paths:
       - "projects/08-disaster-recovery-autopilot/**"
       - "projects/02-aws-terraform-platform/ansible/**" # host-rebuild-dev runs these roles
+      - "projects/04-observability-slo/prometheus/**" # alert-drill runs 04's Prometheus and Alertmanager
+      - "projects/04-observability-slo/alertmanager/**"
+      - "projects/04-observability-slo/docker-compose.yml"
       - ".github/workflows/08-disaster-recovery-autopilot.yml"
   pull_request:
     paths:
       - "projects/08-disaster-recovery-autopilot/**"
       - "projects/02-aws-terraform-platform/ansible/**" # host-rebuild-dev runs these roles
+      - "projects/04-observability-slo/prometheus/**" # alert-drill runs 04's Prometheus and Alertmanager
+      - "projects/04-observability-slo/alertmanager/**"
+      - "projects/04-observability-slo/docker-compose.yml"
       - ".github/workflows/08-disaster-recovery-autopilot.yml"
   workflow_dispatch:
 
@@ -96,6 +102,39 @@ jobs:
         with:
           name: host-drill-postmortem
           path: ${{ runner.temp }}/host-drill
+          if-no-files-found: warn
+
+  alert-drill:
+    name: Alerts drive the recovery, live (drill)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Make sure PostgreSQL server binaries are present
+        run: |
+          if ! ls /usr/lib/postgresql/*/bin/initdb >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq postgresql
+          fi
+      - run: pip install -r requirements.txt
+      - name: Lose the orders data and let the backups go stale, with 04's Prometheus and Alertmanager watching
+        run: |
+          set -o pipefail
+          python -u scripts/alert_drill.py --out "$RUNNER_TEMP/alert-drill" | tee "$RUNNER_TEMP/alert-drill.txt"
+      - name: Show the result in the run summary
+        if: always()
+        run: |
+          { echo '### Alert drill'; echo '```'; cat "$RUNNER_TEMP/alert-drill.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the postmortem drafts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: alert-drill-postmortems
+          path: ${{ runner.temp }}/alert-drill
           if-no-files-found: warn
 
   terraform:

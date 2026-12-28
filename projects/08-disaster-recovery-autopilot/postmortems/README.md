@@ -28,6 +28,10 @@ sections are left open on purpose. They are drills, not incidents: nothing in th
 its disk, and 02's Ansible roles rebuilt it. Service and data were back in 2 min 12 s (target 30 min). The 2 orders written after the
 snapshot were lost. `terraform` was a stand-in script, so it says nothing about AWS.
 
+[`…fb1e`](drills/20261228-080503-ordersdataunhealthy-fb1e.md) and [`…f598`](drills/20261228-080903-backuprestoretestfailing-f598.md) come from `scripts/alert_drill.py` on GitHub, where 04's real
+Prometheus and Alertmanager raised the alerts. Their times start when the alert fired, after the rule's own wait, so they are shorter than
+the outage: [the measured times](../README.md#real-alerts-start-the-recovery).
+
 In the table, the second and third are the useful ones. A restore that "succeeds" with the wrong data, or a snapshot that rotted after
 it was verified, is how real recoveries fail. The timings are from a tiny database on one machine: they show that the
 mechanism works, not how long your restore will take. `recover.py restore-test` measures that on your data.

@@ -218,7 +218,7 @@ I claim nothing that has not run. Each component README has its own table of wha
   without Docker Desktop lost nothing in 10 runs ([details](projects/07-sre-reliability-lab/README.md#on-aws)). *Not proven yet:* the same result on AWS, with a client that
   does not use Docker Desktop.
 - **[08](projects/08-disaster-recovery-autopilot/README.md) DR autopilot.** 104 tests run against a real PostgreSQL. Three
-  recovery drills have committed postmortem drafts. A full server was lost and rebuilt on containers, with its data.
+  recovery drills have committed postmortem drafts. Real alerts from 04's Prometheus started two recoveries. A full server was lost and rebuilt on containers, with its data.
   Its backup ideas run on FutIn as shell scripts, and a lost dev server was rebuilt there with and without Ansible.
   *Ran on:* GitHub Actions; FutIn. *Not proven yet:* the `drpilot` service is not deployed. No outage has affected
   users. Its drafts were [compared with FutIn's one hand-written postmortem](projects/08-disaster-recovery-autopilot/postmortems/evaluations/futin-2026-12-10.md).
@@ -264,7 +264,7 @@ This part is for technical readers. It gives the full tables behind the summarie
 | [05](projects/05-ai-reliability-platform/README.md) AI reliability | 52 unit and end-to-end tests, image build and scan, Terraform checks; a compose-stack drill in which the primary provider's outage opens the circuit and fires the alert (the first drill ran locally and its evidence is committed) | GitHub Actions |
 | [06](projects/06-self-service-platform/README.md) Developer platform | 33 tests, scaffold → validate → generated-tests round trip, generated services built, scanned and run on a kind cluster, Terraform checks | GitHub Actions |
 | [07](projects/07-sre-reliability-lab/README.md) SRE lab | Lint, SLO validation, 45 tests including live chaos experiments, promtool rule checks, two 15-minute faults that fire real alerts, repeated once with an hour of history | GitHub Actions |
-| [08](projects/08-disaster-recovery-autopilot/README.md) DR autopilot | Lint, playbook validation, 104 pytest tests (103 pass and 1 is skipped on GitHub's runners, which cannot bind IPv6 loopback) against a real PostgreSQL 16 server, 5 alert-rule scenarios, three recovery drills with their postmortem drafts committed, and a server rebuilt with 02's Ansible roles on containers | GitHub Actions; the rebuild also by hand on AWS |
+| [08](projects/08-disaster-recovery-autopilot/README.md) DR autopilot | Lint, playbook validation, 104 pytest tests (103 pass and 1 is skipped on GitHub's runners, which cannot bind IPv6 loopback) against a real PostgreSQL 16 server, 5 alert-rule scenarios, two alerts fired live in 04's Prometheus and Alertmanager that start the recovery, three recovery drills with their postmortem drafts committed, and a server rebuilt with 02's Ansible roles on containers | GitHub Actions; the rebuild also by hand on AWS |
 
 ### Running live in FutIn
 
