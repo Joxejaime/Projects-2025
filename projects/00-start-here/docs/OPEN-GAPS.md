@@ -21,7 +21,6 @@ result is in the project's own table.
 | 08: `drpilot` driving a rebuild on AWS | `host-rebuild-dev` started by an alert, not by hand | A small AWS cost |
 | 02: an apply with AWS provider 6 | Apply `envs/prod` again with `scripts/aws_drill.sh`, then destroy it | A small AWS cost. The runs so far used provider 5 |
 | 05 and 06: their Terraform used by a product | A service that runs on it for weeks | FutIn at 5,000 users, when it needs them |
-| FutIn: Sign in with Google with the real provider | One completed sign-in on futin.app, with its date | A person with a Google account |
 
 ## Only real use can prove it
 
