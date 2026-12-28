@@ -180,6 +180,7 @@ def test_restore_test_proves_the_newest_snapshot_and_writes_metrics(populated, s
     snapshots.take(populated, store, log=lambda _m: None)
     metrics = tmp_path / "textfile" / "drpilot.prom"
     assert cli.main(["--store", str(store), "restore-test", "--metrics-file", str(metrics), "--max-age-seconds", "3600"]) == 0
+    assert metrics.stat().st_mode & 0o777 == 0o644, "node_exporter runs as another user and must be able to read it"
     text = metrics.read_text()
     assert "drpilot_restore_test_success 1" in text and "drpilot_restore_test_last_success_timestamp_seconds" in text
     assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["facts"]["rows_orders"] == 3

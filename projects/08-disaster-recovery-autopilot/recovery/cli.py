@@ -68,6 +68,7 @@ def write_metrics(path: Path, ok: bool, facts: dict, duration: float) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkstemp(dir=path.parent, prefix=".drpilot-", suffix=".tmp")[1])
     tmp.write_text("\n".join(lines) + "\n")
+    tmp.chmod(0o644)  # mkstemp makes it private, and node_exporter runs as another user
     os.replace(tmp, path)  # the collector must never read a half-written file
 
 
