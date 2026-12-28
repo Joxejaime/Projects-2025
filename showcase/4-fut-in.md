@@ -285,8 +285,8 @@ failed task were not exercised, production has no copy of it, and the pipeline d
   from the private link has not been timed, and dev stayed stopped from 2026-12-14 to 2026-12-20, so it has not shown how it behaves when used daily. The
   measured figures on this page were taken before it, with dev always on.
 - **The app on iPhone, and on more than one Android phone.** Version 6 opens and runs on one real Android phone and is in Google Play's closed test.
-  Sign in with Google works with the real provider on the web in production (2026-12-12) but has not been tried on a
-  phone; Sign in with Apple is tested only against locally signed test tokens, and the paid
+  Sign in with Google is switched on for the web in production since 2026-12-12, but there is no record of a completed
+  sign-in with the real provider, on the web or on a phone; Sign in with Apple is tested only against locally signed test tokens, and the paid
   plans have not taken a real store purchase. No real ad has been served either: the AdMob account is approved, but the two apps wait for a public store listing.
 
 ## What CI and the pipeline have proven
