@@ -61,8 +61,8 @@ FutIn has two environments:
   of the closed test, copied from dev with the counts checked. It had 20 accounts on 2026-12-14. The Play closed-test
   build uses it.
 
-The Android app is in the Google Play closed test with 12 testers (since 2026-12-11). The iPhone app needs an Apple
-developer account first. The source code is private. The architecture, the decisions and the evidence are public.
+The Android app is in the Google Play closed test with 12 testers (since 2026-12-11). The iPhone app (version 0.9.1) waits for
+Apple's review, and 0.9.2 is on TestFlight. No store has published the app (2026-12-30). The source code is private. The architecture, the decisions and the evidence are public.
 
 <!-- scorecard:summary -->
 | AWS, 2026-12-13 to 2026-12-19 (read 2026-12-20) | |
@@ -88,7 +88,7 @@ developer account first. The source code is private. The architecture, the decis
 | Outage drill, 2026-11-30 | The alarm started after 8 min 6 s. The site was back about 5 s after the API restart. Since 2026-12-21 production checks every minute; that is not measured yet |
 | Lost dev server, 2026-12-21 | Rebuilt four times. Before the fixes: scripts 15:32, Ansible 36:34 (with 2 manual restores). After the fixes: scripts 12:52, Ansible 7:50 (no manual fix) ([the four runs](projects/02-aws-terraform-platform/docs/futin-drill-2026-12-21.md)) |
 | Load test, 2026-11-30 | About 113,000 requests, 0 errors, p99 25 ms (only low-cost read routes) |
-| Tests | 361 API and 229 mobile. CI passed on `dev` on 2026-12-14 |
+| Tests | 364 API and 230 mobile. CI passed on 2026-12-30, on the pull request that released version 0.9.2 |
 | Pen test, 2026-12-08 (production stack on a development PC, not AWS) | 119 of 119 attacks blocked (sign-in, access between groups, injection, uploads, races, exposure), 0 server errors |
 
 **Not proven yet:** request numbers at real scale (1,109 requests in a week across both environments), an alarm for an
