@@ -27,7 +27,7 @@ scripts/policy_check.py  executable guardrails; scripts/test_policy_check.py pro
   dropped, `RuntimeDefault` seccomp, no service-account token, namespace enforcing Pod Security `restricted`.
 - **Resilience:** zero-unavailable rolling updates, startup/liveness/readiness probes, HPA, PDB
   (`minAvailable: 2` in prod), zone topology spread (hard in prod).
-- **Network least privilege:** default-deny ingress and egress, then only ingress-nginx and monitoring
+- **Network least privilege:** default-deny ingress and egress, then only Contour and monitoring
   may reach port 8080.
 - **Transport and provenance:** the Ingress terminates TLS and redirects HTTP (the policy checker fails a host with
   no `spec.tls` entry). The promote workflow runs `cosign verify` against the publish workflow's identity before it
@@ -45,7 +45,7 @@ scripts/policy_check.py  executable guardrails; scripts/test_policy_check.py pro
 kustomize build k8s/overlays/prod | python3 scripts/policy_check.py
 python3 -m unittest scripts/test_policy_check.py
 
-# on a cluster with Argo CD and ingress-nginx installed
+# on a cluster with Argo CD and Contour installed
 kubectl apply -f argocd/project.yaml -f argocd/application-dev.yaml -f argocd/application-prod.yaml
 ```
 Image names and repository URLs already point at `Joxejaime/devops-portfolio`; change them if you fork this.

@@ -230,7 +230,7 @@ jobs:
     env:
       ARGOCD_VERSION: v3.6.7
       ARGOCD_CLI_SHA256: ba0626c66c1edb9f2e0b19ed3bae641c9994c915abb586e3ff226a58bd19034b
-      INGRESS_NGINX_VERSION: controller-v1.12.1
+      CONTOUR_VERSION: v1.34.0 # pinned: the install manifest is fetched by tag
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -247,12 +247,15 @@ jobs:
               docker exec "$node" ctr -n k8s.io images pull --user "$GITHUB_ACTOR:$GH_TOKEN" "ghcr.io/joxejaime/release-tracker@$digest" > /dev/null
             done
           done
-      - name: Install metrics-server, ingress-nginx and Argo CD
+      - name: Install metrics-server, Contour and Argo CD
         run: |
           kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.7.2/components.yaml
           kubectl -n kube-system patch deployment metrics-server --type=json \
             -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
-          kubectl apply -f "https://raw.githubusercontent.com/kubernetes/ingress-nginx/${INGRESS_NGINX_VERSION}/deploy/static/provider/kind/deploy.yaml"
+          kubectl apply -f "https://raw.githubusercontent.com/projectcontour/contour/${CONTOUR_VERSION}/examples/render/contour.yaml"
+          # kind has no load balancer, so tell Contour which address to report: Argo CD waits for one before an Ingress is Healthy.
+          kubectl -n projectcontour patch deployment contour --type=json \
+            -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--ingress-status-address=localhost"}]'
           kubectl create namespace argocd
           kubectl apply --server-side --force-conflicts -n argocd \
             -f "https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION}/manifests/install.yaml"
@@ -261,7 +264,8 @@ jobs:
           sudo install -m 0755 argocd /usr/local/bin/argocd
           rm argocd
           kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
-          kubectl -n ingress-nginx rollout status deployment/ingress-nginx-controller --timeout=240s
+          kubectl -n projectcontour rollout status deployment/contour --timeout=240s
+          kubectl -n projectcontour rollout status daemonset/envoy --timeout=240s
           kubectl -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
           kubectl -n argocd rollout status deployment/argocd-repo-server --timeout=300s
       - name: Sync, promote, roll back
