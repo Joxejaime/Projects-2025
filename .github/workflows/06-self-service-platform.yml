@@ -71,7 +71,7 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements.txt
       - name: Create a throwaway cluster
-        run: kind create cluster --name golden-path --image kindest/node:v1.31.4 --wait 180s
+        run: kind create cluster --name golden-path --image kindest/node:v1.36.4 --wait 180s
       - name: Scaffold, build, scan and deploy one service per tier
         run: bash scripts/deploy_drill.sh
       - name: Cluster state on failure
