@@ -71,7 +71,7 @@ above was the first, local run, and its evidence is committed.
 
 **On AWS:** 08 runs in [FutIn](../README.md#futin-the-live-product)'s AWS account, adjusted to one server per environment: the restore-and-verify backups run as shell
 scripts every night, upload to S3 and raise a CloudWatch alarm if no verified backup arrives for 26 hours, and a
-restore drill from the S3 copy has passed on the server. Read on 2026-12-20: all 26 nightly backups still in S3 are verified on dev (2026-11-19 to 2026-12-14, when dev was set to pause; kept 30 days) and 10 of 10 on production (2026-12-11 to 2026-12-20), none missing. The same drill, run by hand on production on 2026-12-14, matched exact row counts for 19 tables, with a 2 s restore. 05's Terraform (ECS Fargate, ALB, autoscaling) is planned for FutIn once it reaches 5,000 users.
+restore drill from the S3 copy has passed on the server. Read on 2026-12-31: 21 of 21 nights are verified on production (2026-12-11 to 2026-12-31), and 15 of 21 on dev (2026-12-01 to 2026-12-21), which was switched off on the other 6 nights. The same drill, run by hand on production on 2026-12-14, matched exact row counts for 19 tables, with a 2 s restore. 05's Terraform (ECS Fargate, ALB, autoscaling) is planned for FutIn once it reaches 5,000 users.
 
 ## Not proven
 

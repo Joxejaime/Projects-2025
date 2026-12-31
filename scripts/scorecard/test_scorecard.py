@@ -6,7 +6,7 @@ import io
 import json
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -14,6 +14,8 @@ import collect
 import render
 
 SNAP = json.loads((render.SNAPSHOTS / "2026-12-14.json").read_text(encoding="utf-8"))
+NEWEST = json.loads(render.snapshot_files(render.SNAPSHOTS)[-1].read_text(encoding="utf-8"))
+SIX_DAYS_LATER = str(date.fromisoformat(NEWEST["read_on"]) + timedelta(days=6))
 CONFIG = json.loads((collect.HERE / "config.example.json").read_text().replace("FILL_IN", "x"))
 
 
@@ -31,7 +33,7 @@ class RenderTests(unittest.TestCase):
             (self.root / page).write_text((render.ROOT / page).read_text(encoding="utf-8"), encoding="utf-8")
 
     def check(self, *extra):
-        return quiet(render.main, ["--root", str(self.root), "--check", "--today", "2026-12-26", *extra])
+        return quiet(render.main, ["--root", str(self.root), "--check", "--today", SIX_DAYS_LATER, *extra])
 
     def edit(self, page, old, new):
         path = self.root / page
@@ -43,7 +45,7 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(self.check(), (0, ""))
 
     def test_an_edited_table_fails_and_rendering_repairs_it(self):
-        self.edit(render.FUTIN, "| 2026-12-15 | no data | 350 | 2 |", "| 2026-12-15 | no data | 950 | 2 |")
+        self.edit(render.FUTIN, f"| {NEWEST['period']['last_day']} |", "| 2026-01-01 |")
         code, err = self.check()
         self.assertEqual(code, 1)
         self.assertIn("stale", err)
@@ -51,7 +53,7 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(self.check()[0], 0)
 
     def test_an_old_figure_in_a_sentence_is_found(self):
-        self.edit(render.README, "1,109 requests, 0 server errors", "1,000 requests, 0 server errors")
+        self.edit(render.README, f"{render.totals(NEWEST)['all']:,} requests, 0 server errors", "1,000 requests, 0 server errors")
         code, err = self.check()
         self.assertEqual(code, 1)
         self.assertIn("1,000 requests", err)

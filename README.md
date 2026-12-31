@@ -11,9 +11,9 @@ I live in Managua, Nicaragua. I am available for **remote roles across Latin Ame
 
 | | |
 |---|---|
-| **A live product** | I co-founded [FutIn](showcase/4-fut-in.md). It runs on AWS. Terraform builds it, and GitHub Actions deploys it with no stored keys and no SSH. In the week to 2026-12-19: 1,109 requests, 0 server errors, 98.4% under 250 ms |
+| **A live product** | I co-founded [FutIn](showcase/4-fut-in.md). It runs on AWS. Terraform builds it, and GitHub Actions deploys it with no stored keys and no SSH. In the week to 2026-12-30: 1,965 requests, 0 server errors, 97.9% under 250 ms |
 | **Failures, practised** | I stopped its API on purpose. The alarm started after 8 min 6 s. The site was back about 5 s after the restart ([drill](showcase/4-fut-in.md#the-drill-on-2026-11-30)) |
-| **Backups that restore** | Each night, the system restores the backup and checks it before the upload. Result on 2026-12-20: 26 of 26 on dev and 10 of 10 on production ([how](projects/08-disaster-recovery-autopilot/README.md)) |
+| **Backups that restore** | Each night, the system restores the backup and checks it before the upload. Result on 2026-12-31: 21 of 21 on production, and 15 of 21 on dev, which was switched off on the other 6 nights ([how](projects/08-disaster-recovery-autopilot/README.md)) |
 | **Eight tested components** | Delivery, AWS, Kubernetes, observability, AI gateway, developer platform, SRE and disaster recovery. Each component has its own pipeline |
 
 | Time you have | Read this |
@@ -65,17 +65,17 @@ The Android app is in the Google Play closed test with 12 testers (since 2026-12
 Apple's review, and 0.9.2 is on TestFlight. No store has published the app (2026-12-30). The source code is private. The architecture, the decisions and the evidence are public.
 
 <!-- scorecard:summary -->
-| AWS, 2026-12-13 to 2026-12-19 (read 2026-12-20) | |
+| AWS, 2026-12-24 to 2026-12-30 (read 2026-12-31) | |
 |---|---|
-| Requests | 1,109 (dev 379, production 730) |
+| Requests | 1,965 (dev 4, production 1,961) |
 | Server errors (5xx) | 0 |
-| Under 250 ms | 98.4% (the target is 95%) |
-| Host CPU, dev | 3.6% average, 27.7% peak |
-| Host CPU, production | 3.4% average, 38.9% peak |
-| Alarms in `OK` | 20 of 20 on 2026-12-20 |
-| Nightly backups in S3, dev | 26 of 26 verified (2026-11-19 to 2026-12-14) |
-| Nightly backups in S3, production | 10 of 10 verified (2026-12-11 to 2026-12-20) |
-| AWS usage for the period | $5.18 (the last day can still grow) |
+| Under 250 ms | 97.9% (the target is 95%) |
+| Host CPU, dev | not read |
+| Host CPU, production | 3.4% average, 23.2% peak |
+| Alarms in `OK` | 20 of 20 on 2026-12-31 |
+| Nightly backups in S3, dev | 15 of 21 verified (2026-12-01 to 2026-12-21) |
+| Nightly backups in S3, production | 21 of 21 verified (2026-12-11 to 2026-12-31) |
+| AWS usage for the period | $5.58 (the last day can still grow) |
 <!-- /scorecard:summary -->
 
 <sub>A script makes this table from a [dated snapshot](scripts/scorecard/README.md). CI fails when the two are different.</sub>
@@ -83,7 +83,7 @@ Apple's review, and 0.9.2 is on TestFlight. No store has published the app (2026
 | Also measured | |
 |---|---|
 | Uptime (Route 53 HTTPS check, 16 locations) | Dev: 99.98% of samples healthy. Production: 100% healthy from 2026-12-11 (91.2% on launch day, 2026-12-10) |
-| Cost | $17.30 of usage in 33 days: about $0.52 a day, and about $0.98 a day with both servers. AWS credits paid all of it. Dev now pauses when idle, which saves at most about $0.29 a day |
+| Cost | $31.18 of usage in 50 days, to 2026-12-30: about $0.62 a day, and about $0.98 a day with both servers. AWS credits paid all of it. Dev now pauses when idle, which saves at most about $0.29 a day |
 | Alarms that have fired | The three alarms of production, at its start on 2026-12-10. No burn-rate alarm has fired |
 | Outage drill, 2026-11-30 | The alarm started after 8 min 6 s. The site was back about 5 s after the API restart. Since 2026-12-21 production checks every minute; that is not measured yet |
 | Lost dev server, 2026-12-21 | Rebuilt four times. Before the fixes: scripts 15:32, Ansible 36:34 (with 2 manual restores). After the fixes: scripts 12:52, Ansible 7:50 (no manual fix) ([the four runs](projects/02-aws-terraform-platform/docs/futin-drill-2026-12-21.md)) |
@@ -91,7 +91,7 @@ Apple's review, and 0.9.2 is on TestFlight. No store has published the app (2026
 | Tests | 370 API and 233 mobile. CI passed on 2026-12-31, on the pull request that released version 0.9.3 |
 | Pen test, 2026-12-08 (production stack on a development PC, not AWS) | 119 of 119 attacks blocked (sign-in, access between groups, injection, uploads, races, exposure), 0 server errors |
 
-**Not proven yet:** request numbers at real scale (1,109 requests in a week across both environments), an alarm for an
+**Not proven yet:** request numbers at real scale (1,965 requests in a week across both environments), an alarm for an
 outage that affected users, the detection time of the faster outage alarm (live in production since 2026-12-21, not measured), production with a larger group of users, and the app on iPhone and on more than one Android phone.
 
 → [The full FutIn page: my DevOps work, all the evidence, the cost decision, what CI and the first deploy found, and what is not proven](showcase/4-fut-in.md)

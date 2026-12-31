@@ -10,6 +10,7 @@ stated. The derived figures are arithmetic on those inputs, shown so they can be
 | Window | Cost | Per day |
 |---|---|---|
 | 2026-11-11 to 2026-12-13 (33 days, dev only until 2026-12-10) | $17.30 | about $0.52 |
+| 2026-11-11 to 2026-12-30 (50 days, read 2026-12-31) | $31.18 | about $0.62 |
 | 2026-12-07 to 2026-12-13 (7 days) | $5.04 | about $0.72 |
 | Last three days, dev and production both running | about $0.98 a day | about $29 a month |
 | 2026-12-15 to 2026-12-17, production running and dev stopped (read 2026-12-20) | $2.08 | about $0.69 |
@@ -30,7 +31,7 @@ The 7-day $5.04, by line:
 **What this says.** Almost all of it is fixed: hosts, addresses and monitoring exist whether or not anyone uses the app.
 Per request it would be about $1.10 per thousand ($5.04 over 4,584 requests), but that number is an artifact of how little
 traffic there is, and it would fall as traffic grows until the host runs out of CPU. The cost that moves with usage is zero
-until then. All of the $17.30 was covered by AWS credits, so nothing has been paid against the $35 budget.
+until then. All of the $31.18 to 2026-12-30 was covered by AWS credits, so nothing has been paid against the $35 budget.
 
 **What pausing dev saves:** at most about $0.29 a day, or about $9 a month. That compares the three days above, when dev never ran, with
 2026-12-12 and 2026-12-13, when both servers did. About $0.25 of it is EC2 compute and the rest is mostly dev's removed health check.

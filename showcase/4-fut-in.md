@@ -34,10 +34,10 @@ architecture and the decisions are public here, and the source is available on r
   UTC), `cpu-credits-low` for 55 minutes (a new server starts with no CPU credits and had not earned 10 yet) and `backup-missing` for 3 hours,
   until verified backups started arriving in S3.
 - **Made it observable.** Two written SLOs, an uptime probe, request counts reported every minute and CloudWatch alarms (20 across dev and production, all OK when I read AWS on
-  2026-12-14, 2026-12-20 and 2026-12-21, twelve of them error-budget burn alarms). Alarm emails go to several addresses.
+  2026-12-14, 2026-12-20, 2026-12-21 and 2026-12-31, twelve of them error-budget burn alarms). Alarm emails go to several addresses.
 - **Made data loss detectable.** Each nightly backup is restored into a scratch database and checked against a SHA-256 and
-  exact row counts before it is uploaded: on 2026-12-20, all 26 nightly backups still in S3 were verified on dev (2026-11-19 to 2026-12-14, when it was paused; backups are kept 30 days) and
-  10 of 10 on production (2026-12-11 to 2026-12-20).
+  exact row counts before it is uploaded: on 2026-12-31, 21 of 21 nights were verified on production (2026-12-11 to 2026-12-31), and 15 of 21 on dev
+  (2026-12-01 to 2026-12-21; it was switched off on the other 6 nights, 2026-12-15 to 2026-12-20). Backups are kept 30 days.
 - **Tested failure on the real server.** On 2026-11-30 I stopped the API on purpose: the alarm fired after 8 min 6 s and the
   site was back about 5 s after the restart. A read-only load test sent about 113,000 requests with 0 errors.
 - **Made dev pause itself when idle (applied 2026-12-14, first pause observed the same day).** After 120 minutes without app requests the dev
@@ -62,21 +62,22 @@ all week; production has run since 2026-12-10 20:19 UTC, so it has 4 of the 7 da
 production on 2026-12-11.
 
 <!-- scorecard:summary -->
-| AWS, 2026-12-13 to 2026-12-19 (read 2026-12-20) | |
+| AWS, 2026-12-24 to 2026-12-30 (read 2026-12-31) | |
 |---|---|
-| Requests | 1,109 (dev 379, production 730) |
+| Requests | 1,965 (dev 4, production 1,961) |
 | Server errors (5xx) | 0 |
-| Under 250 ms | 98.4% (the target is 95%) |
-| Host CPU, dev | 3.6% average, 27.7% peak |
-| Host CPU, production | 3.4% average, 38.9% peak |
-| Alarms in `OK` | 20 of 20 on 2026-12-20 |
-| Nightly backups in S3, dev | 26 of 26 verified (2026-11-19 to 2026-12-14) |
-| Nightly backups in S3, production | 10 of 10 verified (2026-12-11 to 2026-12-20) |
-| AWS usage for the period | $5.18 (the last day can still grow) |
+| Under 250 ms | 97.9% (the target is 95%) |
+| Host CPU, dev | not read |
+| Host CPU, production | 3.4% average, 23.2% peak |
+| Alarms in `OK` | 20 of 20 on 2026-12-31 |
+| Nightly backups in S3, dev | 15 of 21 verified (2026-12-01 to 2026-12-21) |
+| Nightly backups in S3, production | 21 of 21 verified (2026-12-11 to 2026-12-31) |
+| AWS usage for the period | $5.58 (the last day can still grow) |
 <!-- /scorecard:summary -->
 
 This table and the usage table below show the newest week. They are generated from a [dated snapshot](../scripts/scorecard/README.md), and
-CI fails when the pages and the snapshot disagree. Dev has no requests after 2026-12-14 because it was paused.
+CI fails when the pages and the snapshot disagree. Dev pauses when idle, so it has few requests and
+no nightly backup on a night when it is off.
 
 The detail below was read on 2026-12-14, for 2026-12-07 to 2026-12-13:
 
@@ -98,13 +99,13 @@ Usage per day in the newest week, counted from the API's own request metric (dev
 <!-- scorecard:usage -->
 | Day (UTC) | Dev requests | Production requests | Slower than 250 ms |
 |---|---|---|---|
-| 2026-12-13 | 40 | 108 | 3 |
-| 2026-12-14 | 339 | 49 | 12 |
-| 2026-12-15 | no data | 350 | 2 |
-| 2026-12-16 | no data | 178 | 1 |
-| 2026-12-17 | no data | 5 | 0 |
-| 2026-12-18 | no data | 33 | 0 |
-| 2026-12-19 | no data | 7 | 0 |
+| 2026-12-24 | no data | 1 | 0 |
+| 2026-12-25 | no data | 35 | 0 |
+| 2026-12-26 | 1 | 271 | 2 |
+| 2026-12-27 | no data | 92 | 0 |
+| 2026-12-28 | no data | 16 | 0 |
+| 2026-12-29 | no data | 353 | 7 |
+| 2026-12-30 | 3 | 1,193 | 33 |
 <!-- /scorecard:usage -->
 
 The daily counts for 2026-12-07 to 2026-12-13, and what they can and cannot say about the two SLOs, are in the
@@ -263,8 +264,8 @@ failed task were not exercised, production has no copy of it, and the pipeline d
 
 ## Not yet proven
 
-- **Request-level numbers at real scale.** The two environments together served 4,584 requests in the week to 2026-12-13
-  and 1,109 in the week to 2026-12-19, with 0 server errors, which is too little to judge the SLOs or the burn-rate alarms.
+- **Request-level numbers at real scale.** The two environments together served 4,584 requests in the week to 2026-12-13,
+  1,109 in the week to 2026-12-19 and 1,965 in the week to 2026-12-30, with 0 server errors, which is too little to judge the SLOs or the burn-rate alarms.
 - **A real outage.** The `app-down` alarm exists since 2026-11-28. It fired in the drill above and on production's own bring-up
   on 2026-12-10 (before anyone used it), never for an outage that affected users. It is
   built on an in-region probe because the Route 53 health check's alarm would have to live in us-east-1, which my
