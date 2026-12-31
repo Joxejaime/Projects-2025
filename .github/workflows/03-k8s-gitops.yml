@@ -57,7 +57,7 @@ jobs:
       - name: Schema validation (kubeconform, strict)
         run: |
           docker run --rm -i ghcr.io/yannh/kubeconform:v0.7.0 \
-            -strict -summary -kubernetes-version 1.31.0 - < rendered.yaml
+            -strict -summary -kubernetes-version 1.36.0 - < rendered.yaml
       - name: Policy checks
         run: python3 -I "${K8S_DIR}/scripts/policy_check.py" < rendered.yaml
       - name: Argo CD manifests (CRD schemas)
@@ -94,17 +94,17 @@ jobs:
       contents: read
       packages: read # pulling the image the overlay names, once the overlay pins a published digest
     env:
-      ARGOCD_VERSION: v2.14.2 # pinned: the install manifest is fetched by tag
+      ARGOCD_VERSION: v3.6.7 # pinned: the install manifest is fetched by tag
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Create a throwaway cluster (kind is preinstalled on the runner image)
         run: |
-          # Kubernetes 1.31, the version the manifests are validated against. The runner's default kind node is
-          # newer, and Argo CD ${ARGOCD_VERSION} cannot diff a Deployment whose status has fields (terminatingReplicas)
-          # that its bundled schema does not know, so the application never left "Unknown".
-          kind create cluster --name gitops --image kindest/node:v1.31.4 --wait 180s
+          # Kubernetes 1.36: the version the manifests are validated against, and one Argo CD 3.6 is tested with. Move the
+          # two together: Argo CD 2.14 on a newer node could not diff a Deployment whose status had a field
+          # (terminatingReplicas) its bundled schema did not know, so the application never left "Unknown".
+          kind create cluster --name gitops --image kindest/node:v1.36.4 --wait 180s
           kubectl version
       - name: Put the image the dev overlay names into the cluster
         env:
@@ -137,6 +137,9 @@ jobs:
           # Server-side apply: the Argo CD CRDs are too large for client-side apply annotations.
           kubectl apply --server-side --force-conflicts -n argocd \
             -f "https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION}/manifests/install.yaml"
+          # Argo CD 3 stopped storing each resource's health in the Application by default, and the "Healthy" step reads it there.
+          kubectl -n argocd patch configmap argocd-cmd-params-cm --type=merge -p '{"data":{"controller.resource.health.persist":"true"}}'
+          kubectl -n argocd rollout restart statefulset/argocd-application-controller
           kubectl -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
           kubectl -n argocd rollout status deployment/argocd-repo-server --timeout=300s
           kubectl -n argocd rollout status deployment/argocd-server --timeout=300s
@@ -188,9 +191,11 @@ jobs:
             # and there is no ingress controller. Everything else must be Healthy (or have no health state).
             bad=$(kubectl -n argocd get application release-tracker-dev -o json \
               | jq -r '.status.resources[] | select(.kind != "Ingress") | select(.health.status != null and .health.status != "Healthy") | "\(.kind)/\(.name)=\(.health.status)"')
+            app=$(kubectl -n argocd get application release-tracker-dev -o json \
+              | jq -r '.status.resources[] | select(.kind == "Deployment") | .health.status')
             cpu=$(kubectl -n release-tracker-dev get hpa release-tracker -o jsonpath='{.status.currentMetrics[0].resource.current.averageUtilization}' 2>/dev/null || true)
-            echo "attempt $i: not-healthy=[${bad:-none}] hpa_cpu=${cpu:-none}"
-            if [ -z "$bad" ] && [ -n "$cpu" ]; then
+            echo "deployment=$app not-healthy=[${bad:-none}] hpa_cpu=${cpu:-none}"
+            if [ "$app" = Healthy ] && [ -z "$bad" ] && [ -n "$cpu" ]; then
               kubectl -n argocd get application release-tracker-dev -o json \
                 | jq -r '.status.resources[] | select(.kind == "Ingress") | "Ingress/\(.name) health: \(.health.status) (expected: no controller)"'
               exit 0
@@ -223,15 +228,15 @@ jobs:
       contents: read
       packages: read # the nodes pull the published images by digest
     env:
-      ARGOCD_VERSION: v2.14.2
-      ARGOCD_CLI_SHA256: 3445727dfa8a91ca9df03030a632f7a3e67c5e30e697e8f0242fd3e7915a241a
+      ARGOCD_VERSION: v3.6.7
+      ARGOCD_CLI_SHA256: ba0626c66c1edb9f2e0b19ed3bae641c9994c915abb586e3ff226a58bd19034b
       INGRESS_NGINX_VERSION: controller-v1.12.1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Create a cluster with three zones
-        run: kind create cluster --name prod --image kindest/node:v1.31.4 --config "${K8S_DIR}/kind/prod-cluster.yaml" --wait 180s
+        run: kind create cluster --name prod --image kindest/node:v1.36.4 --config "${K8S_DIR}/kind/prod-cluster.yaml" --wait 180s
       - name: Pull both releases onto the nodes
         env:
           GH_TOKEN: ${{ github.token }}
@@ -362,7 +367,7 @@ jobs:
         run: |
           kustomize build "${K8S_DIR}/k8s/overlays/${ENVIRONMENT}" > promoted.yaml
           docker run --rm -i ghcr.io/yannh/kubeconform:v0.7.0 \
-            -strict -summary -kubernetes-version 1.31.0 - < promoted.yaml
+            -strict -summary -kubernetes-version 1.36.0 - < promoted.yaml
           python3 -I "${K8S_DIR}/scripts/policy_check.py" < promoted.yaml
           rm promoted.yaml
       - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
