@@ -47,7 +47,7 @@ Also drawn: [circuit breaker](docs/schematics/03-circuit-breaker.svg), [AWS depl
 Requires Python 3.11+ (no third-party packages) and, for the full stack, Docker.
 
 ```bash
-make test        # 52 tests, about 4 seconds
+make test        # 53 tests, about 4 seconds
 make run         # gateway on :8080 with admin routes enabled (lab token)
 
 curl -s localhost:8080/v1/chat -H 'X-Tenant: demo' -H 'Content-Type: application/json' \
@@ -86,7 +86,7 @@ To use real models, set `GATEWAY_PRIMARY_MODEL`, `GATEWAY_FALLBACK_MODEL` and `G
 
 | Verified (run in the build environment) | Not verified (written carefully, needs a run) |
 |---|---|
-| All 52 unit and end-to-end tests pass | `terraform apply`: Terraform runs on AWS through FutIn (02's modules, adjusted to one server); this ECS Fargate stack is the next step, planned for FutIn once it reaches 5,000 users (CI runs `fmt`, `init -backend=false` and `validate`, which check syntax and provider schemas, not real behaviour) |
+| All 53 unit and end-to-end tests pass | `terraform apply`: Terraform runs on AWS through FutIn (02's modules, adjusted to one server); this ECS Fargate stack is the next step, planned for FutIn once it reaches 5,000 users (CI runs `fmt`, `init -backend=false` and `validate`, which check syntax and provider schemas, not real behaviour) |
 | Live gateway driven through the incident drill; the image is built and scanned for HIGH/CRITICAL on every CI run | Kubernetes manifests applied to a cluster |
 | Rule files, dashboard JSON and k8s hardening checks (`scripts/validate_configs.py`) | Real traffic from real users; Claude answering through the gateway (AWS refuses it until the use-case form is submitted) |
 | **Run on GitHub (CI job "Compose stack, dashboard and a provider-outage drill", `scripts/stack_drill.py`):** the compose stack starts; Prometheus scrapes the gateway; all 10 dashboard panels' queries run through Grafana; with the primary provider failing 100% of calls, 100% of requests were still answered through the fallback, `PrimaryProviderCircuitOpen` fired 65 s after the fault and the dashboard showed the circuit open; after the fault was cleared the circuit closed and the alert resolved | The `availability` and `fallback share` panels returned no value in the quiet baseline (no errors yet), so they are checked for errors only |

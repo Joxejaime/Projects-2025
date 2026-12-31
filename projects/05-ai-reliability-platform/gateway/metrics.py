@@ -227,3 +227,9 @@ class GatewayMetrics:
                 ("route", "code"),
             )
         )
+        # Start these series at 0. A ratio over a series that does not exist yet is empty, so a service without a
+        # single failure would show no availability instead of 100%.
+        for outcome in ("ok", "cached", "degraded", "rate_limited", "budget_exceeded", "failed"):
+            self.requests.inc(0, outcome=outcome)
+        for event in ("hit", "miss"):
+            self.cache_events.inc(0, event=event)
