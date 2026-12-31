@@ -1,5 +1,5 @@
 # ---- Stage 1: a minimal runtime filesystem ----
-FROM python:3.13-slim AS prepare
+FROM python:3.15-slim AS prepare
 
 # The service is standard library only, so the package installers go: scanners report fixable HIGH findings
 # in pip and the libraries bundled inside it. If you add dependencies, install them before this step.
