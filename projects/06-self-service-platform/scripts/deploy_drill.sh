@@ -13,7 +13,7 @@ work=$(mktemp -d)
 
 vulnerabilities() { # fixable HIGH and CRITICAL findings in image $1; same scanner and flags as the generated CI
   docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$work/trivy:/root/.cache/trivy" \
-    aquasec/trivy:0.57.1 image --quiet --severity HIGH,CRITICAL --ignore-unfixed --format json \
+    aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 image --quiet --severity HIGH,CRITICAL --ignore-unfixed --format json \
     --db-repository ghcr.io/aquasecurity/trivy-db:2 --db-repository public.ecr.aws/aquasecurity/trivy-db:2 "$1" |
     jq '[.Results[]?.Vulnerabilities[]?] | length'
 }
