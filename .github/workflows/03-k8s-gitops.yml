@@ -135,8 +135,10 @@ jobs:
         run: |
           kubectl create namespace argocd
           # Server-side apply: the Argo CD CRDs are too large for client-side apply annotations.
-          kubectl apply --server-side --force-conflicts -n argocd \
-            -f "https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION}/manifests/install.yaml"
+          # Redis comes from Docker Hub, same image and digest: public.ecr.aws refuses GitHub runners at random (429).
+          curl -fsSL "https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION}/manifests/install.yaml" \
+            | sed "s#public.ecr.aws/docker/library/redis#docker.io/library/redis#" \
+            | kubectl apply --server-side --force-conflicts -n argocd -f -
           # Argo CD 3 stopped storing each resource's health in the Application by default, and the "Healthy" step reads it there.
           kubectl -n argocd patch configmap argocd-cmd-params-cm --type=merge -p '{"data":{"controller.resource.health.persist":"true"}}'
           kubectl -n argocd rollout restart statefulset/argocd-application-controller
@@ -265,8 +267,10 @@ jobs:
           kubectl -n projectcontour patch deployment contour --type=json \
             -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--ingress-status-address=localhost"}]'
           kubectl create namespace argocd
-          kubectl apply --server-side --force-conflicts -n argocd \
-            -f "https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION}/manifests/install.yaml"
+          # Redis comes from Docker Hub, same image and digest: public.ecr.aws refuses GitHub runners at random (429).
+          curl -fsSL "https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION}/manifests/install.yaml" \
+            | sed "s#public.ecr.aws/docker/library/redis#docker.io/library/redis#" \
+            | kubectl apply --server-side --force-conflicts -n argocd -f -
           curl -fsSL -o argocd "https://github.com/argoproj/argo-cd/releases/download/${ARGOCD_VERSION}/argocd-linux-amd64"
           echo "${ARGOCD_CLI_SHA256}  argocd" | sha256sum --check
           sudo install -m 0755 argocd /usr/local/bin/argocd
