@@ -14,6 +14,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 75  # drops stalled clients; keep it above the load balancer's idle timeout
+
     def do_GET(self):  # noqa: N802
         if self.path == "/healthz":
             code, body = 200, {"status": "ok"}

@@ -74,8 +74,9 @@ Repository-level variables (**Settings → Secrets and variables → Actions →
 
 Without this, every other control above can be walked around by committing straight to `main`.
 
-> **Status in the portfolio repository:** this ruleset is not switched on for `main` yet, so there every change goes
-> through a pull request by habit, not because GitHub forces it. Turn it on before relying on the controls above.
+> **Status in the portfolio repository (2026-12-31):** the ruleset is on. `main` takes pull requests only, needs the
+> `00 - Supply chain guard` check, and refuses force pushes and deletion. `dev` and `prod` accept deployments from `main`
+> only. They have **no required reviewer yet**, and no AWS role either, so an apply cannot run. Add the reviewer before the role.
 
 ## What this does and does not buy you
 

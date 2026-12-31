@@ -99,7 +99,8 @@ def check_k8s_doc(doc: dict, policy: dict, tier: str | None, where: str) -> list
         if missing:
             findings.append(Finding("K8S003", "error", f"resources missing: {', '.join(missing)}", cwhere))
 
-        if not (sc.get("runAsNonRoot") or pod_sc.get("runAsNonRoot")):
+        # The container value wins over the pod value, as in Kubernetes.
+        if not sc.get("runAsNonRoot", pod_sc.get("runAsNonRoot")):
             findings.append(Finding("K8S004", "error", "must set runAsNonRoot: true", cwhere))
         if sc.get("allowPrivilegeEscalation") is not False:
             findings.append(Finding("K8S005", "error", "must set allowPrivilegeEscalation: false", cwhere))

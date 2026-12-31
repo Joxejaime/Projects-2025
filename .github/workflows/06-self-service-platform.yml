@@ -34,7 +34,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install -r requirements.txt ruff==0.17.3
+      - run: pip install -r requirements.txt ruff==0.17.8
       - run: ruff check . && ruff format --check .
       - run: python -m unittest discover -s tests -t . -v
 
@@ -87,7 +87,7 @@ jobs:
           persist-credentials: false
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4
         with:
-          terraform_version: "1.9.8"
+          terraform_version: 1.13.0
       - run: terraform fmt -check -recursive
       - name: Validate module
         working-directory: projects/06-self-service-platform/terraform/modules/service-environment

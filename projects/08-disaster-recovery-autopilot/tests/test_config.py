@@ -53,7 +53,9 @@ def test_alertmanager_snippet_merges_into_project_04_without_disturbing_its_rout
 
     first = merged["route"]["routes"][0]
     assert first["receiver"] == "drpilot" and first["continue"] is True, "without continue, humans would no longer be paged"
-    assert [r["receiver"] for r in merged["route"]["routes"][1:]] == [r["receiver"] for r in base["route"]["routes"]]
+    ticket = merged["route"]["routes"][1]
+    assert ticket["receiver"] == "ticket" and ticket["group_wait"] == first["group_wait"], "a fast recovery could resolve the alert before a person is told"
+    assert merged["route"]["routes"][2:] == base["route"]["routes"]
     names = [r["name"] for r in merged["receivers"]]
     assert len(names) == len(set(names)) and {"default", "pager", "ticket", "drpilot"} <= set(names)
     hook = next(r for r in merged["receivers"] if r["name"] == "drpilot")["webhook_configs"][0]

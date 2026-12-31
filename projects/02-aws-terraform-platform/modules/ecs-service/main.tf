@@ -88,6 +88,7 @@ resource "aws_vpc_security_group_ingress_rule" "alb_listener" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "alb_http_redirect" {
+  #checkov:skip=CKV_AWS_260:Port 80 only answers with the redirect to HTTPS
   for_each = local.https_enabled ? toset(var.alb_ingress_cidrs) : toset([])
 
   security_group_id = aws_security_group.alb.id

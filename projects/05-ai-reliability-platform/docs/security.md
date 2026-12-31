@@ -24,4 +24,5 @@
   unauthenticated mode beyond a trusted network.
 - Base image is pinned by tag, not digest.
 - No TLS termination in the app; use the ALB (set `certificate_arn`) or an ingress controller.
-- IaC scan findings are report-only until triaged.
+- The Terraform findings of Checkov are triaged: each accepted one has a reason next to its resource (`#checkov:skip`).
+  The Trivy IaC scan in CI prints its findings and does not fail the job.

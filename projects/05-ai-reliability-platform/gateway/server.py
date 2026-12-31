@@ -143,6 +143,7 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         server_version = f"ai-gateway/{__version__}"
         protocol_version = "HTTP/1.1"
+        timeout = 75  # drops stalled clients; above the ALB's idle timeout, so the ALB closes first
 
         def log_message(self, *_args) -> None:  # we emit structured logs instead
             pass
@@ -164,6 +165,7 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
             except BadRequest as exc:
                 status = self._json(exc.status, {"error": exc.code, "message": str(exc)})
             except Exception:  # noqa: BLE001
+                self.close_connection = True  # part of the body may still be unread
                 log.exception("unhandled error", extra={"request_id": self.request_id})
                 status = self._json(500, {"error": "internal_error", "message": "unexpected error"})
             app.metrics.http_requests.inc(route=route if route in KNOWN_ROUTES else "other", code=str(status))
@@ -207,10 +209,14 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
             if length > MAX_BODY_BYTES:
                 self.close_connection = True
                 raise BadRequest("request body too large", 413, "payload_too_large")
-            raw = self.rfile.read(length) if length else b""
+            try:
+                raw = self.rfile.read(length) if length else b""
+            except TimeoutError:  # the client's fault, so it must not count as a server error
+                self.close_connection = True
+                raise BadRequest("request body not received in time", 408, "request_timeout") from None
             try:
                 data = json.loads(raw or b"{}")
-            except json.JSONDecodeError:
+            except (ValueError, RecursionError):  # bad JSON, bad UTF-8, or nested too deep
                 raise BadRequest("body must be valid JSON") from None
             if not isinstance(data, dict):
                 raise BadRequest("body must be a JSON object")
@@ -267,6 +273,10 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
                 raise BadRequest("'prompt' must be a non-empty string")
             if len(prompt) > MAX_PROMPT_CHARS:
                 raise BadRequest(f"'prompt' exceeds {MAX_PROMPT_CHARS} characters", 413, "payload_too_large")
+            try:
+                prompt.encode()
+            except UnicodeEncodeError:  # JSON can carry half of a surrogate pair, which no provider accepts
+                raise BadRequest("'prompt' must be valid Unicode text") from None
             max_tokens = body.get("max_tokens", 64)
             if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or not 1 <= max_tokens <= 512:
                 raise BadRequest("'max_tokens' must be an integer between 1 and 512")
@@ -302,7 +312,7 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
                     cfg.reset()
                 return self._json(200, self._state())
             provider = body.get("provider")
-            if provider not in app.faults:
+            if not isinstance(provider, str) or provider not in app.faults:
                 raise BadRequest(f"'provider' must be one of {sorted(app.faults)}")
             error_rate = body.get("error_rate")
             latency_ms = body.get("extra_latency_ms")

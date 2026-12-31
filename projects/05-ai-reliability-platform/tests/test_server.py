@@ -13,7 +13,7 @@ ADMIN = "test-admin-token"
 
 
 def request(base, method, path, body=None, headers=None):
-    data = json.dumps(body).encode() if body is not None else None
+    data = body if isinstance(body, bytes) or body is None else json.dumps(body).encode()
     req = urllib.request.Request(base + path, data=data, method=method, headers=headers or {})
     try:
         with urllib.request.urlopen(req, timeout=5) as resp:
@@ -68,6 +68,10 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(self.chat("")[0], 400)
         self.assertEqual(self.chat("hi", max_tokens=0)[0], 400)
         self.assertEqual(self.chat("hi", max_tokens=True)[0], 400)
+        self.assertEqual(self.chat("half a pair \ud800")[0], 400)
+        for raw in (b"{not json", b'{"prompt": "\xff"}', b"[" * 50_000):
+            with self.subTest(raw=raw[:20]):
+                self.assertEqual(request(self.base, "POST", "/v1/chat", raw, {"X-Tenant": "tests"})[0], 400)
         status, _, _ = request(self.base, "POST", "/v1/chat", {"prompt": "x"}, {"X-Tenant": "bad tenant!"})
         self.assertEqual(status, 400)
         self.assertEqual(request(self.base, "GET", "/nope")[0], 404)
@@ -101,6 +105,7 @@ class ServerTests(unittest.TestCase):
     def test_admin_input_validation(self):
         admin = {"X-Admin-Token": ADMIN}
         self.assertEqual(request(self.base, "POST", "/admin/faults", {"provider": "x"}, admin)[0], 400)
+        self.assertEqual(request(self.base, "POST", "/admin/faults", {"provider": ["primary"]}, admin)[0], 400)
         self.assertEqual(
             request(self.base, "POST", "/admin/faults", {"provider": "primary", "error_rate": 7}, admin)[0], 400
         )

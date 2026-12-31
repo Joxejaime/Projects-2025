@@ -28,4 +28,4 @@ Design choices:
 | Terraform format, validate, security scan and plan in CI | **Run on GitHub: pass** |
 | Applied to the real dev environment through the pipeline (2026-12-20) | **Created.** Read back through the API. |
 | Looked at in the AWS console | **Not done yet.** The layout has not been seen by a person. |
-| Prod | **Not yet.** It arrives with the next release to production. |
+| Applied to production through the pipeline (2026-12-21) | **Created.** The apply log shows it, and the plan on 2026-12-30 read it back. |

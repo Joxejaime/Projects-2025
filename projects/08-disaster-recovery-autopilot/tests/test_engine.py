@@ -60,6 +60,12 @@ def test_failing_playbook_retries_then_escalates(make_responder):
     actions = [a for a, _ in suggested_actions(incident)]
     assert any("Automation 'always-fails' failed" in a and "exit 3" in a for a in actions)
 
+    with mock.patch.object(pb, "run_step", side_effect=RuntimeError("unexpected")):
+        [iid] = r.handle_payload(payload("firing", fingerprint="b", service="web"))
+    incident = r.store.get(iid)
+    assert incident.recovery_state == "failed" and incident.status == "escalated"
+    assert any(e.kind == "escalation" and "unexpected" in e.message for e in incident.events)
+
 
 def test_incident_stays_open_until_every_alert_in_it_resolves(make_responder):
     r = make_responder(OK_BOOK)

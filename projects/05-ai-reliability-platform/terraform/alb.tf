@@ -9,6 +9,7 @@ resource "aws_security_group" "alb" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "alb_http" {
+  #checkov:skip=CKV_AWS_260:Port 80 serves dev without a certificate; with one it only redirects to HTTPS
   for_each          = toset(var.allowed_ingress_cidrs)
   security_group_id = aws_security_group.alb.id
   cidr_ipv4         = each.value
@@ -38,6 +39,10 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_tasks" {
 }
 
 resource "aws_lb" "this" {
+  #checkov:skip=CKV_AWS_91:Access logs need a bucket of their own; accepted for a stack that is not applied
+  #checkov:skip=CKV_AWS_150:Deletion protection is on in prod and off elsewhere
+  #checkov:skip=CKV2_AWS_20:The HTTP listener redirects to HTTPS as soon as certificate_arn is set
+  #checkov:skip=CKV2_AWS_28:A WAF has a fixed monthly cost; add one before real public traffic
   name                       = local.prefix
   load_balancer_type         = "application"
   internal                   = false
@@ -49,6 +54,7 @@ resource "aws_lb" "this" {
 }
 
 resource "aws_lb_target_group" "this" {
+  #checkov:skip=CKV_AWS_378:TLS ends at the load balancer; tasks accept traffic from it alone, inside the VPC
   name                 = local.prefix
   port                 = var.container_port
   protocol             = "HTTP"
@@ -68,6 +74,8 @@ resource "aws_lb_target_group" "this" {
 
 # Dev: plain HTTP forward. With a certificate: HTTP redirects to HTTPS.
 resource "aws_lb_listener" "http" {
+  #checkov:skip=CKV_AWS_2:Forwards only in dev without a certificate, redirects otherwise
+  #checkov:skip=CKV_AWS_103:This is the plain HTTP listener; the HTTPS one requires TLS 1.2 or newer
   load_balancer_arn = aws_lb.this.arn
   port              = 80
   protocol          = "HTTP"

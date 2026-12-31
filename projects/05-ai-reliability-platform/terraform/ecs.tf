@@ -1,4 +1,6 @@
 resource "aws_cloudwatch_log_group" "gateway" {
+  #checkov:skip=CKV_AWS_158:CloudWatch encrypts logs by default; a customer KMS key adds cost
+  #checkov:skip=CKV_AWS_338:Retention is a variable, shorter than a year on purpose for cost
   name              = "/ecs/${local.prefix}"
   retention_in_days = var.log_retention_days
 }

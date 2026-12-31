@@ -88,7 +88,7 @@ Apple's review, and 0.9.2 is on TestFlight. No store has published the app (2026
 | Outage drill, 2026-11-30 | The alarm started after 8 min 6 s. The site was back about 5 s after the API restart. Since 2026-12-21 production checks every minute; that is not measured yet |
 | Lost dev server, 2026-12-21 | Rebuilt four times. Before the fixes: scripts 15:32, Ansible 36:34 (with 2 manual restores). After the fixes: scripts 12:52, Ansible 7:50 (no manual fix) ([the four runs](projects/02-aws-terraform-platform/docs/futin-drill-2026-12-21.md)) |
 | Load test, 2026-11-30 | About 113,000 requests, 0 errors, p99 25 ms (only low-cost read routes) |
-| Tests | 364 API and 230 mobile. CI passed on 2026-12-30, on the pull request that released version 0.9.2 |
+| Tests | 370 API and 233 mobile. CI passed on 2026-12-31, on the pull request that released version 0.9.3 |
 | Pen test, 2026-12-08 (production stack on a development PC, not AWS) | 119 of 119 attacks blocked (sign-in, access between groups, injection, uploads, races, exposure), 0 server errors |
 
 **Not proven yet:** request numbers at real scale (1,109 requests in a week across both environments), an alarm for an
@@ -217,7 +217,7 @@ I claim nothing that has not run. Each component README has its own table of wha
   They were lost in Docker Desktop's port forwarding, which the test client used, not in the service. The same test on a Linux runner
   without Docker Desktop lost nothing in 10 runs ([details](projects/07-sre-reliability-lab/README.md#on-aws)). *Not proven yet:* the same result on AWS, with a client that
   does not use Docker Desktop.
-- **[08](projects/08-disaster-recovery-autopilot/README.md) DR autopilot.** 104 tests run against a real PostgreSQL. Three
+- **[08](projects/08-disaster-recovery-autopilot/README.md) DR autopilot.** 105 tests run against a real PostgreSQL. Three
   recovery drills have committed postmortem drafts. Real alerts from 04's Prometheus started two recoveries. A full server was lost and rebuilt on containers, with its data.
   Its backup ideas run on FutIn as shell scripts, and a lost dev server was rebuilt there with and without Ansible.
   *Ran on:* GitHub Actions; FutIn. *Not proven yet:* the `drpilot` service is not deployed. No outage has affected
@@ -264,7 +264,7 @@ This part is for technical readers. It gives the full tables behind the summarie
 | [05](projects/05-ai-reliability-platform/README.md) AI reliability | 52 unit and end-to-end tests, image build and scan, Terraform checks; a compose-stack drill in which the primary provider's outage opens the circuit and fires the alert (the first drill ran locally and its evidence is committed) | GitHub Actions |
 | [06](projects/06-self-service-platform/README.md) Developer platform | 33 tests, scaffold → validate → generated-tests round trip, generated services built, scanned and run on a kind cluster, Terraform checks | GitHub Actions |
 | [07](projects/07-sre-reliability-lab/README.md) SRE lab | Lint, SLO validation, 45 tests including live chaos experiments, promtool rule checks, two 15-minute faults that fire real alerts, repeated once with an hour of history | GitHub Actions |
-| [08](projects/08-disaster-recovery-autopilot/README.md) DR autopilot | Lint, playbook validation, 104 pytest tests (103 pass and 1 is skipped on GitHub's runners, which cannot bind IPv6 loopback) against a real PostgreSQL 16 server, 5 alert-rule scenarios, two alerts fired live in 04's Prometheus and Alertmanager that start the recovery, three recovery drills with their postmortem drafts committed, and a server rebuilt with 02's Ansible roles on containers | GitHub Actions; the rebuild also by hand on AWS |
+| [08](projects/08-disaster-recovery-autopilot/README.md) DR autopilot | Lint, playbook validation, 105 pytest tests (104 pass and 1 is skipped on GitHub's runners, which cannot bind IPv6 loopback) against a real PostgreSQL 16 server, 5 alert-rule scenarios, two alerts fired live in 04's Prometheus and Alertmanager that start the recovery, three recovery drills with their postmortem drafts committed, and a server rebuilt with 02's Ansible roles on containers | GitHub Actions; the rebuild also by hand on AWS |
 
 ### Running live in FutIn
 
@@ -299,18 +299,18 @@ Live status of all eight pipelines:
 
 | Pipeline | Runs | Passed | Typical duration |
 |---|---|---|---|
-| 01 Secure CI/CD | 20 | 19 | 2m 09s |
-| 02 AWS platform (Terraform) | 26 | 25 | 37s |
-| 03 Kubernetes GitOps | 18 | 17 | 2m 37s |
-| 04 Observability | 13 | 13 | 16s |
-| 05 AI reliability | 23 | 22 | 1m 20s |
-| 06 Developer platform | 20 | 20 | 22s |
-| 07 SRE lab | 17 | 16 | 44s |
-| 08 DR autopilot | 25 | 25 | 1m 13s |
+| 01 Secure CI/CD | 26 | 25 | 2m 11s |
+| 02 AWS platform (Terraform) | 37 | 36 | 39s |
+| 03 Kubernetes GitOps | 21 | 20 | 2m 40s |
+| 04 Observability | 17 | 17 | 5m 50s |
+| 05 AI reliability | 25 | 24 | 1m 21s |
+| 06 Developer platform | 24 | 24 | 23s |
+| 07 SRE lab | 24 | 23 | 45s |
+| 08 DR autopilot | 33 | 33 | 1m 15s |
 
-Measured on 2026-12-20 from the GitHub Actions API. The table counts completed runs (passed or failed) on `main`.
+Measured on 2026-12-31 from the GitHub Actions API. The table counts completed runs (passed or failed) on `main`.
 Duration is from run start to last update. Typical is the median of the passing runs. Cancelled runs are not counted.
-A pipeline runs only when its own folder changes. Total: 162 runs, 157 passed. The five failures:
+A pipeline runs only when its own folder changes. Total: 207 runs, 202 passed. The five failures:
 
 - 05 and 07, one each, on their first run on 2026-10-26, under their earlier workflow names. 05 asked for a version of
   the Trivy action that did not exist. 07's checkout step could not run inside the Prometheus container. Earlier
@@ -393,7 +393,7 @@ GitHub runs workflows only from the repository root. Thus each pipeline is in
 
 Flow: work branch → pull request into `main` → checks pass → merge. There is no `staging` branch here.
 A ruleset on `main` enforces this flow: a pull request and a passing check, with no force push or deletion.
-In this repository, the Terraform apply is a manual workflow run that a reviewer must approve, because nothing here
+In this repository, the Terraform apply is a manual workflow run, allowed from `main` only, because nothing here
 must stay running. Automatic deployment to AWS runs in [FutIn](#futin-the-live-product). There, each push to `dev`
 is built, scanned and deployed over OIDC and SSM after all checks pass.
 

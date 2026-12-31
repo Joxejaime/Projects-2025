@@ -148,7 +148,7 @@ flowchart LR
 %% caption: .github/workflows/08-disaster-recovery-autopilot.yml at the repository root. The verify job runs the tests and all three recovery drills against a real PostgreSQL server, replays a sample incident and the FutIn alarms, and keeps the postmortem drafts as an artifact. The alert-drill job runs project 04's Prometheus and Alertmanager with these rules and lets two real alerts start the recovery. The Terraform module is validated, not applied.
 flowchart TB
     trigger(["Push or pull request<br/>touching this project"])
-    verify["Job: verify<br/>104 tests, three recovery drills,<br/>incident replays"]
+    verify["Job: verify<br/>105 tests, three recovery drills,<br/>incident replays"]
     tf["Job: terraform<br/>backup bucket module"]
     prom["Jobs: prometheus-rules, alert-drill<br/>promtool tests, then two live alerts"]
     drafts[("Postmortem drafts<br/>kept as an artifact")]

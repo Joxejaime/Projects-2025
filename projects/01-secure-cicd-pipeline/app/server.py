@@ -133,7 +133,7 @@ def validate_deployment(data: object) -> tuple[dict | None, str | None]:
         return None, "service must be a string of 1-64 characters"
     if not isinstance(version, str) or not 1 <= len(version) <= 64:
         return None, "version must be a string of 1-64 characters"
-    if environment not in ENVIRONMENTS:
+    if not isinstance(environment, str) or environment not in ENVIRONMENTS:
         return None, f"environment must be one of {sorted(ENVIRONMENTS)}"
     return {"service": service, "version": version, "environment": environment}, None
 
@@ -143,6 +143,7 @@ def make_handler(state: State) -> type[BaseHTTPRequestHandler]:
         server_version = "release-tracker"
         sys_version = ""
         protocol_version = "HTTP/1.1"
+        timeout = 75  # drops stalled clients; above the ALB's 60 s idle timeout, so the ALB closes first
 
         def log_message(self, fmt: str, *args: object) -> None:  # silence default access log
             return
@@ -191,7 +192,7 @@ def make_handler(state: State) -> type[BaseHTTPRequestHandler]:
         # --- routing -------------------------------------------------
         def _dispatch(self) -> None:
             started = time.perf_counter()
-            self._request_id = self.headers.get("X-Request-Id") or uuid.uuid4().hex[:16]
+            self._request_id = (self.headers.get("X-Request-Id") or uuid.uuid4().hex[:16])[:64]
             self._span = state.tracer.start(
                 self.command, tracing.SERVER, tracing.parse_traceparent(self.headers.get("traceparent"))
             )

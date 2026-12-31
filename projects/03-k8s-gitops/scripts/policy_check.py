@@ -31,7 +31,8 @@ def check_container(workload: str, pod: dict, container: dict) -> list[str]:
     sc = container.get("securityContext", {})
     pod_sc = pod.get("securityContext", {})
 
-    if not (sc.get("runAsNonRoot") or pod_sc.get("runAsNonRoot")):
+    # The container value wins over the pod value, as in Kubernetes.
+    if not sc.get("runAsNonRoot", pod_sc.get("runAsNonRoot")):
         errs.append(f"{name}: runAsNonRoot must be true")
     if sc.get("readOnlyRootFilesystem") is not True:
         errs.append(f"{name}: readOnlyRootFilesystem must be true")

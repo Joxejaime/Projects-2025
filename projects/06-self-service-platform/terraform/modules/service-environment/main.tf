@@ -24,6 +24,7 @@ locals {
 
 # --- Container registry ----------------------------------------------------------------
 resource "aws_ecr_repository" "this" {
+  #checkov:skip=CKV_AWS_136:AES256 is used instead of a customer KMS key to avoid key cost
   name                 = local.name
   image_tag_mutability = "IMMUTABLE"
   force_delete         = var.environment != "prod"
@@ -49,6 +50,8 @@ resource "aws_ecr_lifecycle_policy" "this" {
 
 # --- Logs ------------------------------------------------------------------------------
 resource "aws_cloudwatch_log_group" "this" {
+  #checkov:skip=CKV_AWS_158:CloudWatch encrypts logs by default; a customer KMS key adds cost
+  #checkov:skip=CKV_AWS_338:Retention is a variable, shorter than a year on purpose for cost
   name              = "/apps/${local.name}"
   retention_in_days = var.log_retention_days
   tags              = local.tags

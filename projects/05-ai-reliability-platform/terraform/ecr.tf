@@ -1,4 +1,5 @@
 resource "aws_ecr_repository" "gateway" {
+  #checkov:skip=CKV_AWS_136:AES256 is used instead of a customer KMS key to avoid key cost
   name                 = local.prefix
   image_tag_mutability = "IMMUTABLE"
   force_delete         = var.environment != "prod"

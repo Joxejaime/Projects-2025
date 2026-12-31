@@ -84,6 +84,7 @@ class TestDeployments(ServerTestCase):
             ({"service": "", "version": "1", "environment": "prod"}, 422),
             ({"service": "a", "version": "1", "environment": "mars"}, 422),
             ({"service": "a" * 65, "version": "1", "environment": "dev"}, 422),
+            ({"service": "a", "version": "1", "environment": ["dev"]}, 422),
             (["not", "an", "object"], 422),
         ]
         for payload, expected in cases:
