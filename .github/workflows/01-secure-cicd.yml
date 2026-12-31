@@ -123,7 +123,7 @@ jobs:
         # downloaded once (a second download in a fresh container can hit registry rate limits).
         # Findings and scanner errors are surfaced as annotations so a failure explains itself.
         run: |
-          TRIVY=aquasec/trivy:0.57.1
+          TRIVY=aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
           mkdir -p .trivycache
           ok=0
           for attempt in 1 2 3; do

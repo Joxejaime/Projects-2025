@@ -21,7 +21,7 @@ services:
     cap_drop: [ALL]
 
   prometheus:
-    image: prom/prometheus:v2.55.1
+    image: prom/prometheus:v3.5.0
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.retention.time=3d
@@ -33,7 +33,7 @@ services:
     depends_on: [shop-api, alertmanager]
 
   alertmanager:
-    image: prom/alertmanager:v0.27.0
+    image: prom/alertmanager:v0.28.1
     command: ["--config.file=/etc/alertmanager/alertmanager.yml"]
     volumes:
       - ./observability/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
@@ -41,7 +41,7 @@ services:
       - "127.0.0.1:9093:9093"
 
   grafana:
-    image: grafana/grafana:11.3.1
+    image: grafana/grafana:11.6.0
     environment:
       GF_SECURITY_ADMIN_PASSWORD: admin
       GF_USERS_ALLOW_SIGN_UP: "false"

@@ -19,7 +19,7 @@ services:
     restart: unless-stopped
 
   prometheus:
-    image: prom/prometheus:v2.55.1
+    image: prom/prometheus:v3.5.0
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.retention.time=2d
@@ -31,7 +31,7 @@ services:
     depends_on: [gateway]
 
   grafana:
-    image: grafana/grafana:11.3.1
+    image: grafana/grafana:11.6.0
     environment:
       GF_SECURITY_ADMIN_PASSWORD: admin
       GF_USERS_ALLOW_SIGN_UP: "false"

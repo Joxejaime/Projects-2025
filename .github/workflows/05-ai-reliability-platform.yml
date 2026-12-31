@@ -91,7 +91,7 @@ jobs:
         # Trivy runs from its pinned container image: one less third-party action in the supply
         # chain, an explicit scanner version, and the DB mirror can be retried when it rate-limits.
         run: |
-          TRIVY=aquasec/trivy:0.57.1
+          TRIVY=aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
           mkdir -p .trivycache
           scan() {
             docker run --rm \
@@ -122,7 +122,7 @@ jobs:
       - name: Scan IaC and manifests for misconfigurations
         # Report-only: findings are reviewed, see docs/security.md
         run: |
-          docker run --rm -v "$PWD:/work" -w /work aquasec/trivy:0.57.1 \
+          docker run --rm -v "$PWD:/work" -w /work aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             config --severity HIGH,CRITICAL --exit-code 0 projects/05-ai-reliability-platform
       - name: Log in to GHCR (release tags only)
         if: startsWith(github.ref, 'refs/tags/ai-reliability-platform-v')

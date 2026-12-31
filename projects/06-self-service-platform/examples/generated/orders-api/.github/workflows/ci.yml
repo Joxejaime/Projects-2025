@@ -44,7 +44,7 @@ jobs:
           tags: orders-api:ci
       - name: Vulnerability scan
         run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 image \
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 image \
             --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
             --db-repository ghcr.io/aquasecurity/trivy-db:2 \
             --db-repository public.ecr.aws/aquasecurity/trivy-db:2 \

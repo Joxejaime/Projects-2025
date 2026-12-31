@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Production sync, promotion and rollback, on a throwaway cluster with Argo CD and ingress-nginx installed.
+# Production sync, promotion and rollback, on a throwaway cluster with Argo CD and Contour installed.
 #
 #   1. The prod application is registered and must NOT deploy anything by itself.
 #   2. A person's `argocd app sync` deploys release A: three replicas in three zones, served over TLS.
@@ -110,7 +110,7 @@ first_sync=$took
 kubectl -n "$APP" create secret tls release-tracker-tls --cert="$work/tls.crt" --key="$work/tls.key"
 zones=$(kubectl -n "$APP" get pods -l app.kubernetes.io/name=release-tracker -o jsonpath='{range .items[*]}{.spec.nodeName}{"\n"}{end}' | sort -u | wc -l)
 [ "$zones" -eq 3 ] || { echo "expected three replicas in three zones, found $zones"; exit 1; }
-kubectl -n "$APP" create ingress drill-version --class=nginx --rule="drill.example.com/metrics=release-tracker:http"
+kubectl -n "$APP" create ingress drill-version --class=contour --rule="drill.example.com/metrics=release-tracker:http"
 for _ in $(seq 1 60); do version 2>/dev/null | grep -q . && break; sleep 1; done
 for _ in $(seq 1 60); do request /healthz -f >/dev/null 2>&1 && break; sleep 1; done
 version_a=$(version)
@@ -122,7 +122,7 @@ api=$(request /api/deployments -o /dev/null -w '%{http_code}')
 [ "$api" = 200 ] || { echo "the API should be public, got $api"; exit 1; }
 echo "public: /api answers $api, /metrics answers $metrics"
 redirect=$(curl -s -o /dev/null -w '%{http_code}' --resolve "$HOST:80:127.0.0.1" "http://$HOST/healthz")
-[ "$redirect" = 308 ] || { echo "plain HTTP should redirect, got $redirect"; exit 1; }
+[ "$redirect" = 301 ] || { echo "plain HTTP should redirect, got $redirect"; exit 1; }
 echo "Synced and Healthy in ${first_sync}s, 3 zones, TLS verified, HTTP redirects ($redirect), version $version_a"
 
 step "The default-deny policy is enforced: another namespace cannot reach the pods"
@@ -144,8 +144,12 @@ refresh_until OutOfSync
 sleep 30
 [ "$(version)" = "$version_a" ] || { echo "prod changed before anyone synced"; exit 1; }
 echo "merged but not synced: still serving $version_a"
-version_b=$(kubectl -n default run version-b --rm -i --quiet --restart=Never \
-  --image="$IMAGE@$RELEASE_B" --command -- python -c 'import os; print(os.environ["APP_VERSION"])' | tr -d '\r')
+# Read its log: `kubectl run -i` can attach after a container this short has stopped, and then prints nothing.
+kubectl -n default run version-b --quiet --restart=Never \
+  --image="$IMAGE@$RELEASE_B" --command -- python -c 'import os; print(os.environ["APP_VERSION"])'
+kubectl -n default wait --for=jsonpath='{.status.phase}'=Succeeded pod/version-b --timeout=60s >/dev/null
+version_b=$(kubectl -n default logs version-b)
+kubectl -n default delete pod version-b >/dev/null
 [ -n "$version_b" ] && [ "$version_b" != "$version_a" ] || { echo "the two releases must differ (got '$version_b')"; exit 1; }
 person_syncs "$RELEASE_B" "$version_b"
 promote=$took

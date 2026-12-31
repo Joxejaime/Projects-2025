@@ -63,7 +63,7 @@ flowchart TB
   dev --> kb
   prod --> kb
 
-  kc["kubeconform, strict<br/>Kubernetes 1.31 schemas plus Argo CD CRDs<br/>catches wrong fields and kinds"]
+  kc["kubeconform, strict<br/>Kubernetes 1.36 schemas plus Argo CD CRDs<br/>catches wrong fields and kinds"]
   pc["policy_check.py enforces<br/>non-root, read-only root filesystem, no privilege escalation<br/>drop ALL capabilities, seccomp RuntimeDefault<br/>requests and limits, probes, pinned image tag<br/>HPA and PDB exist, no host namespaces, no SA token<br/>default-deny NetworkPolicy, namespace Pod Security restricted"]
   kb --> kc
   kb --> pc
