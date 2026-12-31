@@ -184,7 +184,9 @@ def main() -> None:
     time.sleep(10)
     dash = get_json(f"{GRAFANA}/api/dashboards/uid/{DASHBOARD_UID}", auth=GRAFANA_AUTH)["dashboard"]
     note("Dashboard", f"provisioned: {dash['title']!r}, {len(dash['panels'])} panels")
-    check_panels(dash, {"Circuit: primary", "Requests per second by outcome", "Provider attempts by result"})
+    # The three ratios must show a value on a healthy gateway, not "no data".
+    ratios = {"Availability (5m, SLO 99.5%)", "Fallback share (5m)", "Cache hit ratio"}
+    check_panels(dash, ratios | {"Circuit: primary", "Requests per second by outcome", "Provider attempts by result"})
     if alert_state(ALERT) != "inactive":
         fail("Healthy baseline", f"{ALERT} is {alert_state(ALERT)} before any fault")
 

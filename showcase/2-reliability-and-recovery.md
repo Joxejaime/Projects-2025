@@ -61,7 +61,7 @@ and Alertmanager notice, and drpilot has the snapshot's orders back and checked 
 
 ## Proven
 
-All three workflows run on GitHub and pass: 52 tests, an image build and HIGH/CRITICAL scan, and a compose-stack
+All three workflows run on GitHub and pass: 53 tests, an image build and HIGH/CRITICAL scan, and a compose-stack
 provider-outage drill for 05; 45 tests including live chaos experiments against the running demo service, plus
 `promtool check rules`, for 07; and lint, playbook validation and the 104-test real-PostgreSQL suite for 08 (104 pass, 1
 skipped in CI), and 5 alert-rule scenarios. CI also runs 08's three recovery drills end to end on every change and keeps their postmortem drafts as

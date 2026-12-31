@@ -54,6 +54,13 @@ class MetricsTests(unittest.TestCase):
         self.assertTrue(out.endswith("\n"))
         self.assertIn("gateway_requests_total", out)
 
+    def test_ratio_series_exist_before_the_first_request(self):
+        out = GatewayMetrics(Registry()).registry.render()
+        for outcome in ("ok", "cached", "degraded", "failed"):
+            self.assertIn(f'gateway_requests_total{{outcome="{outcome}"}} 0', out)
+        for event in ("hit", "miss"):
+            self.assertIn(f'gateway_cache_events_total{{event="{event}"}} 0', out)
+
 
 if __name__ == "__main__":
     unittest.main()
