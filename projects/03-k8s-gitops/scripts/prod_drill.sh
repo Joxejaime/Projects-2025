@@ -144,8 +144,12 @@ refresh_until OutOfSync
 sleep 30
 [ "$(version)" = "$version_a" ] || { echo "prod changed before anyone synced"; exit 1; }
 echo "merged but not synced: still serving $version_a"
-version_b=$(kubectl -n default run version-b --rm -i --quiet --restart=Never \
-  --image="$IMAGE@$RELEASE_B" --command -- python -c 'import os; print(os.environ["APP_VERSION"])' | tr -d '\r')
+# Read its log: `kubectl run -i` can attach after a container this short has stopped, and then prints nothing.
+kubectl -n default run version-b --quiet --restart=Never \
+  --image="$IMAGE@$RELEASE_B" --command -- python -c 'import os; print(os.environ["APP_VERSION"])'
+kubectl -n default wait --for=jsonpath='{.status.phase}'=Succeeded pod/version-b --timeout=60s >/dev/null
+version_b=$(kubectl -n default logs version-b)
+kubectl -n default delete pod version-b >/dev/null
 [ -n "$version_b" ] && [ "$version_b" != "$version_a" ] || { echo "the two releases must differ (got '$version_b')"; exit 1; }
 person_syncs "$RELEASE_B" "$version_b"
 promote=$took
