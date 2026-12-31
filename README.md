@@ -88,7 +88,7 @@ TestFlight, and Apple has not approved it yet. No store has published the app (2
 | Outage drill, 2026-11-30 | The alarm started after 8 min 6 s. The site was back about 5 s after the API restart. Since 2026-12-21 production checks every minute; that is not measured yet |
 | Lost dev server, 2026-12-21 | Rebuilt four times. Before the fixes: scripts 15:32, Ansible 36:34 (with 2 manual restores). After the fixes: scripts 12:52, Ansible 7:50 (no manual fix) ([the four runs](projects/02-aws-terraform-platform/docs/futin-drill-2026-12-21.md)) |
 | Load test, 2026-11-30 | About 113,000 requests, 0 errors, p99 25 ms (only low-cost read routes) |
-| Tests | 370 API and 233 mobile. CI passed on 2026-12-31, on the pull request that released version 0.9.3 |
+| Tests | 373 API and 236 mobile. CI passed on 2026-12-31, on the pull requests that released version 0.9.4 |
 | Pen test, 2026-12-08 (production stack on a development PC, not AWS) | 119 of 119 attacks blocked (sign-in, access between groups, injection, uploads, races, exposure), 0 server errors |
 
 **Not proven yet:** request numbers at real scale (1,965 requests in a week across both environments), an alarm for an
@@ -199,8 +199,8 @@ I claim nothing that has not run. Each component README has its own table of wha
 - **[04](projects/04-observability-slo/README.md) Observability.** A real injected fault starts the burn-rate alert in less than
   3 minutes, and the alert reaches the pager route. A failed request is followed from log to trace. 8 rule scenarios
   pass. The SLO method runs on FutIn.
-  *Ran on:* GitHub Actions; FutIn (CloudWatch). *Not proven yet:* no alarm has fired on real traffic. The logs and
-  traces run in CI only, not in FutIn.
+  *Ran on:* GitHub Actions; FutIn (CloudWatch). *Not proven yet:* no alarm has fired on real traffic. FutIn's
+  logs and traces are set up on its dev server only (2026-12-31), and no failed request has been followed there yet.
 - **[05](projects/05-ai-reliability-platform/README.md) AI reliability.** The primary provider failed 100% of calls. The fallback
   still answered 100% of requests, and the circuit closed automatically. With real models on Amazon Bedrock, AWS
   refused the primary, and the fallback replaced it for 12 of 12 prompts.

@@ -17,7 +17,7 @@ result is in the project's own table.
 | Gap | What would prove it | What it waits for |
 |---|---|---|
 | 03: Argo CD on a cluster that stays up | A small cluster that syncs from `main` for weeks, with one upgrade and one rollback | A monthly cost. CI uses temporary kind clusters until then |
-| 04: logs and traces on a real product | Send FutIn's logs and traces to a backend, and follow one real failed request | Work in FutIn's private repository |
+| 04: logs and traces on a real product | Send FutIn's logs and traces to a backend, and follow one real failed request | Set up on FutIn's dev server on 2026-12-31 (CloudWatch Logs, X-Ray). The drill with a failed request is left, then production |
 | 08: `drpilot` driving a rebuild on AWS | `host-rebuild-dev` started by an alert, not by hand | A small AWS cost |
 | 02: an apply with AWS provider 6 | Apply `envs/prod` again with `scripts/aws_drill.sh`, then destroy it | A small AWS cost. The runs so far used provider 5 |
 | 05 and 06: their Terraform used by a product | A service that runs on it for weeks | FutIn at 5,000 users, when it needs them |
