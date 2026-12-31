@@ -207,6 +207,12 @@ jobs:
           kubectl -n argocd describe application release-tracker-dev || true
           kubectl -n release-tracker-dev describe hpa release-tracker || true
           exit 1
+      - name: Argo CD state on failure
+        if: failure()
+        run: |
+          kubectl -n argocd get pods -o wide || true
+          kubectl -n argocd get events --sort-by=.lastTimestamp || true
+          kubectl -n argocd logs deployment/argocd-redis --all-containers --tail=40 || true
       - name: Record the result
         if: always()
         run: |
@@ -280,7 +286,10 @@ jobs:
           kubectl -n argocd get applications.argoproj.io -o wide || true
           kubectl -n argocd describe application release-tracker-prod || true
           kubectl -n release-tracker-prod get all,ingress,networkpolicy,events || true
-          kubectl -n argocd get pods,events || true
+          kubectl -n argocd get pods -o wide || true
+          kubectl -n argocd get events --sort-by=.lastTimestamp || true
+          kubectl -n argocd logs deployment/argocd-redis --all-containers --tail=40 || true
+          kubectl -n argocd logs statefulset/argocd-application-controller --tail=60 || true
           kubectl -n argocd logs deployment/argocd-repo-server --tail=60 || true
 
   verify-published-image:
