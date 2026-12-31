@@ -140,6 +140,8 @@ jobs:
           # Argo CD 3 stopped storing each resource's health in the Application by default, and the "Healthy" step reads it there.
           kubectl -n argocd patch configmap argocd-cmd-params-cm --type=merge -p '{"data":{"controller.resource.health.persist":"true"}}'
           kubectl -n argocd rollout restart statefulset/argocd-application-controller
+          # Without a ready Redis, each Argo CD cache call hangs until it times out, so the comparison does not finish in time.
+          kubectl -n argocd rollout status deployment/argocd-redis --timeout=300s
           kubectl -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
           kubectl -n argocd rollout status deployment/argocd-repo-server --timeout=300s
           kubectl -n argocd rollout status deployment/argocd-server --timeout=300s
@@ -266,6 +268,8 @@ jobs:
           kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
           kubectl -n projectcontour rollout status deployment/contour --timeout=240s
           kubectl -n projectcontour rollout status daemonset/envoy --timeout=240s
+          # Without a ready Redis, each Argo CD cache call hangs until it times out, so the comparison does not finish in time.
+          kubectl -n argocd rollout status deployment/argocd-redis --timeout=300s
           kubectl -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
           kubectl -n argocd rollout status deployment/argocd-repo-server --timeout=300s
       - name: Sync, promote, roll back
@@ -276,6 +280,7 @@ jobs:
           kubectl -n argocd get applications.argoproj.io -o wide || true
           kubectl -n argocd describe application release-tracker-prod || true
           kubectl -n release-tracker-prod get all,ingress,networkpolicy,events || true
+          kubectl -n argocd get pods,events || true
           kubectl -n argocd logs deployment/argocd-repo-server --tail=60 || true
 
   verify-published-image:
