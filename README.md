@@ -102,7 +102,7 @@ outage that affected users, the detection time of the faster outage alarm (live 
 
 | Evidence | What occurred |
 |---|---|
-| **[Releases rolled back with no lost request](projects/03-k8s-gitops/README.md#the-production-drill)** | On a test cluster with three zones in CI, a person must approve production. A `git revert` returned the old release in 11 s. All 579 requests sent during that time got an answer |
+| **[Releases rolled back with no lost request](projects/03-k8s-gitops/README.md#the-production-drill)** | On a test cluster with three zones in CI, a person must approve production. A `git revert` returned the old release in 34 s. All 742 requests sent during that time got an answer |
 | **[A three-zone AWS platform: built, broken and deleted](projects/02-aws-terraform-platform/docs/aws-drill.md)** | On a real AWS account, ECS rolled back a broken release automatically. It replaced a stopped task in 59 s. All 909 requests sent during that time got an answer |
 | **[From an alert to the failed request](projects/04-observability-slo/README.md)** | CI injects 50% errors. The page arrives in less than 3 minutes. A failed request is followed from its log line to its trace |
 | **[Alerts that fire, and stay quiet when they should](projects/07-sre-reliability-lab/README.md#evidence-the-alerts-for-real)** | Faults held for 15 minutes send the correct page. They stop the ticket for the same fault, and they do not affect the other objective |

@@ -61,21 +61,21 @@ Image names and repository URLs already point at `Joxejaime/devops-portfolio`; c
 | Argo CD sync on a throwaway kind cluster (CI job "Argo CD sync on a kind cluster") | **Run on GitHub: pass.** CI installs Argo CD v3.6.7 on Kubernetes 1.36, registers the `release-tracker` project and the dev application at the commit under test, waits for `Synced`, checks that all 9 resources exist, then deletes the default-deny NetworkPolicy and requires Argo CD to recreate it (self-heal). The result is written to the job summary. |
 | Pods and metrics in that cluster | **Run on GitHub: pass.** The job builds the real application image from project 01 under the overlay's tag (or pulls the pinned digest once the overlay has one), loads it into the cluster, installs metrics-server, and requires the Deployment to roll out, every workload resource Argo CD manages to be Healthy and the HPA to read CPU (2% in the run). |
 | `cosign verify` of the published image (CI job "Verify the signature of the published image") | **Run on GitHub: pass.** It finds the newest successful publish run of workflow 01 on `main`, verifies `ghcr.io/joxejaime/release-tracker:sha-<commit>` against that workflow's keyless identity, and prints the image digest to the job summary. |
-| **Production sync, promotion and rollback** on a three-zone kind cluster (CI job "Production sync, promotion and rollback on kind", `scripts/prod_drill.sh`) | **Run on GitHub: pass** on 2026-12-20 ([run](https://github.com/Joxejaime/devops-portfolio/actions/runs/50598748700)), with the published images pinned by digest and ingress-nginx in front. See the next section. |
+| **Production sync, promotion and rollback** on a three-zone kind cluster (CI job "Production sync, promotion and rollback on kind", `scripts/prod_drill.sh`) | **Run on GitHub: pass** on 2026-12-31 ([run](https://github.com/Joxejaime/devops-portfolio/actions/runs/53040834590)), with the published images pinned by digest and Contour 1.34.0 in front. See the next section. |
 | Not run | A persistent cluster that people can reach, a real certificate issuer, and the HPA under load. |
 
 ## The production drill
 The job gives Argo CD a private copy of this repository, so it can merge and revert without touching the real one, and then
-does what a person would do. Measured on 2026-12-20:
+does what a person would do. Measured on 2026-12-31, with Argo CD 3.6.7 on Kubernetes 1.36:
 
 | Step | Result |
 |---|---|
 | Register the prod application | Stays `OutOfSync` and deploys nothing by itself |
-| A person syncs release A | Synced and Healthy in 19 s: pods in 3 zones, TLS verified, HTTP redirected (308) |
+| A person syncs release A | Synced and Healthy in 42 s: pods in 3 zones, TLS verified, HTTP redirected (301) |
 | Another namespace calls the pods directly | Blocked by the default-deny NetworkPolicy |
-| Merge release B | Nothing changes until the sync; then B serves every request after 15 s |
-| `git revert`, then sync | Release A serves every request again after 11 s |
-| Requests sent during promotion and rollback | 579, and all 579 answered with 200 |
+| Merge release B | Nothing changes until the sync; then B serves every request after 11 s |
+| `git revert`, then sync | Release A serves every request again after 34 s |
+| Requests sent during promotion and rollback | 742, and all 742 answered with 200 |
 
 **What this does not prove:** the cluster lives for a few minutes on one machine, its three zones are labels, and the requests
 come one after another from a single client. Both images were pulled onto the nodes beforehand, so the times leave
