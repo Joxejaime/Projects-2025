@@ -77,6 +77,9 @@ does what a person would do. Measured on 2026-12-31, with Argo CD 3.6.7 on Kuber
 | `git revert`, then sync | Release A serves every request again after 34 s |
 | Requests sent during promotion and rollback | 742, and all 742 answered with 200 |
 
+The first sync and the rollback include about 30 s in which the pods already run, but the autoscaler has no CPU reading for them yet.
+Argo CD does not report `Healthy` until it has one.
+
 **What this does not prove:** the cluster lives for a few minutes on one machine, its three zones are labels, and the requests
 come one after another from a single client. Both images were pulled onto the nodes beforehand, so the times leave
 out the download. Writing the drill also showed a gap in the manifests: the Ingress
