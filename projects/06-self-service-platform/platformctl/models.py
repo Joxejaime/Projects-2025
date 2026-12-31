@@ -85,10 +85,6 @@ class ServiceSpec:
         if not self.slo_availability:
             self.slo_availability = defaults["slo_availability"]
 
-    @property
-    def tier_defaults(self) -> dict:
-        return TIER_DEFAULTS[self.tier]
-
     def to_dict(self) -> dict:
         return {
             "apiVersion": "platform/v1",
@@ -108,17 +104,17 @@ class ServiceSpec:
 def validate_fields(name, owner, tier, port=8080, replicas=None, language="python") -> list[Finding]:
     """Shared checks for both the spec file and the `new` command arguments."""
     findings: list[Finding] = []
-    if not isinstance(name, str) or not NAME_RE.match(name):
+    if not isinstance(name, str) or not NAME_RE.fullmatch(name):
         findings.append(Finding("SPEC002", "error", f"name {name!r} must be a lowercase DNS label (a-z, 0-9, '-', max 42 chars)"))
-    if not isinstance(owner, str) or not OWNER_RE.match(owner):
+    if not isinstance(owner, str) or not OWNER_RE.fullmatch(owner):
         findings.append(Finding("SPEC003", "error", f"owner {owner!r} must look like 'team-<name>'"))
-    if tier not in TIER_DEFAULTS:
+    if not isinstance(tier, str) or tier not in TIER_DEFAULTS:
         findings.append(Finding("SPEC004", "error", f"tier {tier!r} must be one of {sorted(TIER_DEFAULTS)}"))
     if isinstance(port, bool) or not isinstance(port, int) or not 1024 <= port <= 65535:
         findings.append(Finding("SPEC006", "error", f"port {port!r} must be an integer between 1024 and 65535"))
     if replicas is not None and (isinstance(replicas, bool) or not isinstance(replicas, int) or replicas < 1):
         findings.append(Finding("SPEC007", "error", f"replicas {replicas!r} must be a positive integer"))
-    if language not in LANGUAGES:
+    if not isinstance(language, str) or language not in LANGUAGES:
         findings.append(Finding("SPEC008", "error", f"language {language!r} must be one of {sorted(LANGUAGES)}"))
     return findings
 
@@ -133,7 +129,7 @@ def load_spec(path: Path) -> tuple[ServiceSpec | None, list[Finding]]:
     if not isinstance(data, dict):
         return None, [Finding("SPEC000", "error", "spec must be a YAML mapping", rel)]
 
-    findings = [Finding("SPEC005", "error", f"unknown field {key!r}", rel) for key in sorted(set(data) - KNOWN_KEYS)]
+    findings = [Finding("SPEC005", "error", f"unknown field {key!r}", rel) for key in sorted(set(data) - KNOWN_KEYS, key=str)]
     for required in ("name", "owner"):
         if required not in data:
             findings.append(Finding("SPEC001", "error", f"missing required field {required!r}", rel))
@@ -149,7 +145,7 @@ def load_spec(path: Path) -> tuple[ServiceSpec | None, list[Finding]]:
         )
     ]
     envs = data.get("environments", ["dev", "prod"])
-    if not isinstance(envs, list) or not envs or any(e not in ENV_NAMES for e in envs):
+    if not isinstance(envs, list) or not envs or any(not isinstance(e, str) or e not in ENV_NAMES for e in envs):
         findings.append(Finding("SPEC009", "error", f"environments must be a non-empty subset of {sorted(ENV_NAMES)}", rel))
     slo = (data.get("slo") or {}).get("availability") if isinstance(data.get("slo", {}), dict) else None
     if slo is not None and (isinstance(slo, bool) or not isinstance(slo, (int, float)) or not 90 <= slo < 100):

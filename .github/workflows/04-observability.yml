@@ -24,7 +24,9 @@ concurrency:
 env:
   OBS_DIR: projects/04-observability-slo
   PROM_VERSION: "3.5.0"
+  PROM_SHA256: e811827af26d822afb09a4f28314f61b618b12cff5369835a67f674d8b46f39a
   AM_VERSION: "0.28.1"
+  AM_SHA256: 5ac7ab5e4b8ee5ce4d8fb0988f9cb275efcc3f181b4b408179fafee121693311
 
 jobs:
   check:
@@ -37,8 +39,12 @@ jobs:
           persist-credentials: false
       - name: Install promtool and amtool
         run: |
-          curl -fsSL "https://github.com/prometheus/prometheus/releases/download/v${PROM_VERSION}/prometheus-${PROM_VERSION}.linux-amd64.tar.gz" | tar -xz
-          curl -fsSL "https://github.com/prometheus/alertmanager/releases/download/v${AM_VERSION}/alertmanager-${AM_VERSION}.linux-amd64.tar.gz" | tar -xz
+          curl -fsSLO "https://github.com/prometheus/prometheus/releases/download/v${PROM_VERSION}/prometheus-${PROM_VERSION}.linux-amd64.tar.gz"
+          echo "${PROM_SHA256}  prometheus-${PROM_VERSION}.linux-amd64.tar.gz" | sha256sum --check
+          tar -xzf "prometheus-${PROM_VERSION}.linux-amd64.tar.gz"
+          curl -fsSLO "https://github.com/prometheus/alertmanager/releases/download/v${AM_VERSION}/alertmanager-${AM_VERSION}.linux-amd64.tar.gz"
+          echo "${AM_SHA256}  alertmanager-${AM_VERSION}.linux-amd64.tar.gz" | sha256sum --check
+          tar -xzf "alertmanager-${AM_VERSION}.linux-amd64.tar.gz"
           mkdir -p "$HOME/bin"
           cp "prometheus-${PROM_VERSION}.linux-amd64/promtool" "alertmanager-${AM_VERSION}.linux-amd64/amtool" "$HOME/bin/"
           echo "$HOME/bin" >> "$GITHUB_PATH"

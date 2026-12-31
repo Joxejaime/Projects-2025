@@ -161,7 +161,7 @@ On 2026-12-21 I ran both experiments from my machine against the demo service on
 | [`/checkout` 400 ms slower](game-days/aws-checkout-latency.md) | **Failed** | 11.8% of `/catalog` requests also failed, after the 5 s client timeout, and 11.3% of checkout requests too |
 
 The second is the useful one. On localhost the same experiment holds, so the blast radius is not contained on a real network. The
-cause is not yet found. Every failed request stopped at the client's 5 s timeout, and the fault was never set on `/catalog`, so
+cause was found later, and it is the test client's network path, not the service (below). Every failed request stopped at the client's 5 s timeout, and the fault was never set on `/catalog`, so
 these were requests that got no answer, not errors from the service.
 
 **Ruled out on 2026-12-21, without AWS.** My first guess was the service's small connection queue: Python's

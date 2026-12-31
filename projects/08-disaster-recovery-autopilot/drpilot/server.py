@@ -10,8 +10,6 @@ from .alertmanager import PayloadError
 from .engine import Responder
 
 MAX_BODY = 1_000_000
-
-
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 
 
@@ -27,6 +25,7 @@ def create_server(host: str, port: int, responder: Responder, token: str | None)
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "drpilot"
+        timeout = 30  # a stalled client must not hold a thread
 
         def log_message(self, fmt, *args):  # quiet by default; the incident timeline is the log that matters
             pass

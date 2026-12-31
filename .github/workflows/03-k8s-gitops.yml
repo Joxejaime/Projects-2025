@@ -51,7 +51,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: python -m pip install pyyaml==6.0.3
+      - run: python -m pip install pyyaml==6.0.5
       - name: Render overlay
         run: kustomize build "${K8S_DIR}/k8s/overlays/${{ matrix.env }}" > rendered.yaml
       - name: Schema validation (kubeconform, strict)
@@ -83,7 +83,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: python -m pip install pyyaml==6.0.3
+      - run: python -m pip install pyyaml==6.0.5
       - run: python -m unittest "${K8S_DIR}/scripts/test_policy_check.py" -v
 
   argocd-sync:
@@ -170,7 +170,7 @@ jobs:
         run: |
           before=$(kubectl -n release-tracker-dev get networkpolicy default-deny-all -o jsonpath='{.metadata.uid}')
           kubectl -n release-tracker-dev delete networkpolicy default-deny-all
-          for i in $(seq 1 36); do
+          for _ in $(seq 1 36); do
             after=$(kubectl -n release-tracker-dev get networkpolicy default-deny-all -o jsonpath='{.metadata.uid}' 2>/dev/null || true)
             if [ -n "$after" ] && [ "$after" != "$before" ]; then
               echo "recreated: uid $before -> $after"
@@ -183,7 +183,7 @@ jobs:
       - name: Pods become Ready and every workload resource turns Healthy
         run: |
           kubectl -n release-tracker-dev rollout status deployment/release-tracker --timeout=240s
-          for i in $(seq 1 36); do
+          for _ in $(seq 1 36); do
             # The Ingress stays "Progressing" forever on this cluster: Argo CD waits for a load balancer address
             # and there is no ingress controller. Everything else must be Healthy (or have no health state).
             bad=$(kubectl -n argocd get application release-tracker-dev -o json \
@@ -355,7 +355,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: python -m pip install pyyaml==6.0.3
+      - run: python -m pip install pyyaml==6.0.5
       - name: Validate the promoted overlay
         env:
           ENVIRONMENT: ${{ inputs.environment }}

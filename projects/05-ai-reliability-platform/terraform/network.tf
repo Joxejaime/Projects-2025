@@ -8,11 +8,17 @@ locals {
 }
 
 resource "aws_vpc" "this" {
+  #checkov:skip=CKV2_AWS_11:Flow logs are billed per GB; project 02's network module has them
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
   enable_dns_hostnames = true
 
   tags = { Name = local.prefix }
+}
+
+# Declared without rules, so nothing can use the VPC's default group by accident.
+resource "aws_default_security_group" "this" {
+  vpc_id = aws_vpc.this.id
 }
 
 resource "aws_internet_gateway" "this" {

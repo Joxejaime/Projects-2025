@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install -r requirements.txt ruff==0.17.3
+      - run: pip install -r requirements.txt ruff==0.17.8
       - name: Lint
         run: ruff check . && ruff format --check .
       - name: SLO definitions are valid
@@ -96,13 +96,16 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PROM_VERSION: "2.55.1"
+      PROM_SHA256: 19700bdd42ec31ee162e4079ebda4cd0a44432df4daa637141bdbea4b1cd8927
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Install promtool
         run: |
-          curl -fsSL "https://github.com/prometheus/prometheus/releases/download/v${PROM_VERSION}/prometheus-${PROM_VERSION}.linux-amd64.tar.gz" | tar -xz
+          curl -fsSLO "https://github.com/prometheus/prometheus/releases/download/v${PROM_VERSION}/prometheus-${PROM_VERSION}.linux-amd64.tar.gz"
+          echo "${PROM_SHA256}  prometheus-${PROM_VERSION}.linux-amd64.tar.gz" | sha256sum --check
+          tar -xzf "prometheus-${PROM_VERSION}.linux-amd64.tar.gz"
           mkdir -p "$HOME/bin"
           cp "prometheus-${PROM_VERSION}.linux-amd64/promtool" "$HOME/bin/"
           echo "$HOME/bin" >> "$GITHUB_PATH"
@@ -110,6 +113,5 @@ jobs:
         run: promtool check rules generated/shop-api.rules.yml
       - name: promtool check config
         run: |
-          cp observability/prometheus.yml /tmp/prometheus.yml
-          sed -i 's#/etc/prometheus/rules/\*.yml#generated/*.yml#' /tmp/prometheus.yml
-          promtool check config /tmp/prometheus.yml || true   # alertmanager/scrape targets are not reachable in CI
+          sed "s#/etc/prometheus/rules/#$PWD/generated/#" observability/prometheus.yml > /tmp/prometheus.yml
+          promtool check config /tmp/prometheus.yml

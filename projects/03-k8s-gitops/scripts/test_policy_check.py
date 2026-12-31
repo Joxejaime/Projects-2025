@@ -51,6 +51,8 @@ class TestPolicyCheck(unittest.TestCase):
             deployment(docs)["spec"]["template"]["spec"]["securityContext"]["runAsNonRoot"] = False
 
         self.assertTrue(any("runAsNonRoot" in e for e in self.mutate(fn)))
+        errs = self.mutate(lambda d: self.container(d)["securityContext"].update(runAsNonRoot=False))
+        self.assertTrue(any("runAsNonRoot" in e for e in errs), "a container can override the pod setting")
 
     def test_rejects_writable_rootfs(self):
         errs = self.mutate(lambda d: self.container(d)["securityContext"].update(readOnlyRootFilesystem=False))

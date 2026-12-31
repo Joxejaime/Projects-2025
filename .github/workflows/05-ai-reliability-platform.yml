@@ -36,7 +36,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install tooling
-        run: pip install ruff==0.17.3 pyyaml==6.0.3
+        run: pip install ruff==0.17.8 pyyaml==6.0.5
       - name: Lint
         run: |
           ruff check .
@@ -60,7 +60,7 @@ jobs:
           persist-credentials: false
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4
         with:
-          terraform_version: "1.9.8"
+          terraform_version: 1.13.0
       - run: terraform fmt -check -recursive
       - run: terraform init -backend=false -input=false
       - run: terraform validate

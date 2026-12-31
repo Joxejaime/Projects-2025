@@ -8,15 +8,15 @@ terraform {
     }
   }
 
-  # Remote state is recommended for any shared environment (S3 + DynamoDB lock, or S3 native
-  # locking on newer Terraform). Left commented so `terraform init` works with local state:
+  # Remote state is recommended for any shared environment. Left commented so `terraform init` works with local state
+  # (use_lockfile needs Terraform 1.11 or newer):
   #
   # backend "s3" {
-  #   bucket         = "YOUR-tf-state-bucket"
-  #   key            = "ai-reliability-platform/terraform.tfstate"
-  #   region         = "us-east-1"
-  #   dynamodb_table = "YOUR-tf-locks"
-  #   encrypt        = true
+  #   bucket       = "YOUR-tf-state-bucket"
+  #   key          = "ai-reliability-platform/terraform.tfstate"
+  #   region       = "us-east-1"
+  #   use_lockfile = true
+  #   encrypt      = true
   # }
 }
 

@@ -1,5 +1,5 @@
 # Merge into project 04's alertmanager/alertmanager.yml, do not replace it:
-#   1. add the route as the FIRST entry under `route.routes` (continue: true keeps the existing pager/ticket routes
+#   1. add both routes, in this order, as the FIRST entries under `route.routes` (continue: true keeps the existing pager/ticket routes
 #      working, so humans are still paged while drpilot tries to recover)
 #   2. add the receiver under `receivers`
 # send_resolved is required: the resolved notification is what closes the incident and writes the postmortem.
@@ -11,6 +11,12 @@ route:
       group_wait: 5s
       group_interval: 30s
       continue: true
+    # 04 waits 30 s before it sends a ticket. drpilot can fix the problem in that time, and Alertmanager never sends an
+    # alert that resolved while it waited, so nobody would hear of it. These tickets go out when the recovery starts.
+    - matchers: ['autoremediate = "true"', 'severity = "ticket"']
+      receiver: ticket
+      group_wait: 5s
+      repeat_interval: 12h
 
 receivers:
   - name: drpilot

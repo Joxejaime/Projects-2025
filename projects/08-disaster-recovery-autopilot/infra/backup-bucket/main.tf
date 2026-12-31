@@ -65,11 +65,11 @@ variable "tags" {
 
 # Accepted trade-offs for a portfolio account, in the same spirit as project 02's Checkov triage: no access
 # logging, cross-region replication or KMS key (SSE-S3, versioning and the public access block are on).
-#checkov:skip=CKV_AWS_18:Access logging needs a second bucket; accepted for a portfolio account
-#checkov:skip=CKV_AWS_144:Cross-region replication is the multi-region step this project deliberately defers
-#checkov:skip=CKV_AWS_145:SSE-S3 is used instead of a customer KMS key to avoid key cost and policy surface
-#checkov:skip=CKV2_AWS_62:Event notifications are not needed for backups
 resource "aws_s3_bucket" "backups" {
+  #checkov:skip=CKV_AWS_18:Access logging needs a second bucket; accepted for a portfolio account
+  #checkov:skip=CKV_AWS_144:Cross-region replication is the multi-region step this project deliberately defers
+  #checkov:skip=CKV_AWS_145:SSE-S3 is used instead of a customer KMS key to avoid key cost and policy surface
+  #checkov:skip=CKV2_AWS_62:Event notifications are not needed for backups
   bucket = var.bucket_name
   tags   = var.tags
 }

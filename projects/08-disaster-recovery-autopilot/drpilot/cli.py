@@ -82,15 +82,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd == "serve":
-        from . import server as server_mod
         from .server import create_server
 
-        token = os.environ.get("DRPILOT_TOKEN")
-        if not token and args.host not in server_mod.LOOPBACK:
-            print("refusing to listen beyond localhost without DRPILOT_TOKEN set", file=sys.stderr)
-            return 2
         responder = Responder(IncidentStore(args.state), pb.load_dir(args.playbooks), args.postmortems, publisher=_publisher())
-        httpd = create_server(args.host, args.port, responder, token)
+        try:
+            httpd = create_server(args.host, args.port, responder, os.environ.get("DRPILOT_TOKEN"))
+        except ValueError as err:
+            print(f"{err} (set DRPILOT_TOKEN)", file=sys.stderr)
+            return 2
         print(f"drpilot listening on http://{args.host}:{httpd.server_address[1]}/alerts")
         httpd.serve_forever()
         return 0

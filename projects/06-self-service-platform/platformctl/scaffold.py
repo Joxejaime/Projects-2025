@@ -39,7 +39,7 @@ def _env() -> Environment:
 
 def render_service(spec: ServiceSpec, out_dir: Path, force: bool = False, code_owner: str = DEFAULT_CODE_OWNER) -> list[Path]:
     """Create a new service repository from the golden-path templates."""
-    if not CODE_OWNER_RE.match(code_owner):
+    if not CODE_OWNER_RE.fullmatch(code_owner):
         raise ScaffoldError(f"code owner {code_owner!r} must look like '@user' or '@org/team'")
     if out_dir.exists() and any(out_dir.iterdir()) and not force:
         raise ScaffoldError(f"{out_dir} already exists and is not empty (use --force to overwrite)")
@@ -73,13 +73,13 @@ def render_environment(service: str, environment: str, repo: str, owner: str, ti
                        budget: int, out_dir: Path, force: bool = False) -> Path:  # fmt: skip
     """Render a Terraform module call that provisions one service/environment pair."""
     problems = []
-    if not NAME_RE.match(service):
+    if not NAME_RE.fullmatch(service):
         problems.append(f"service {service!r} is not a valid name")
     if environment not in ENV_NAMES:
         problems.append(f"environment must be one of {sorted(ENV_NAMES)}")
     if not REPO_RE.match(repo):
         problems.append(f"repo {repo!r} must look like 'org/name'")
-    if not OWNER_RE.match(owner):
+    if not OWNER_RE.fullmatch(owner):
         problems.append(f"owner {owner!r} must look like 'team-<name>'")
     if tier not in TIER_DEFAULTS:
         problems.append(f"tier must be one of {sorted(TIER_DEFAULTS)}")

@@ -5,7 +5,7 @@ services:
     build: .
     image: ai-reliability-gateway:dev
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       GATEWAY_ADMIN_TOKEN: lab-only-token
       GATEWAY_BREAKER_RECOVERY_TIMEOUT: "15"
@@ -27,7 +27,7 @@ services:
       - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./observability/rules:/etc/prometheus/rules:ro
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     depends_on: [gateway]
 
   grafana:
@@ -39,7 +39,7 @@ services:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on: [prometheus]
 
   loadgen:

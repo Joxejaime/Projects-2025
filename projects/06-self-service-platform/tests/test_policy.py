@@ -63,6 +63,7 @@ class K8sPolicyTests(unittest.TestCase):
             "foreign registry": (lambda d: container(d).update(image="evil.io/x:1"), ("K8S002", "error")),
             "no resources": (lambda d: container(d).pop("resources"), ("K8S003", "error")),
             "root": (lambda d: d["spec"]["template"]["spec"].pop("securityContext"), ("K8S004", "error")),
+            "root override": (lambda d: container(d)["securityContext"].update(runAsNonRoot=False), ("K8S004", "error")),
             "priv escalation": (lambda d: container(d)["securityContext"].pop("allowPrivilegeEscalation"), ("K8S005", "error")),
             "writable fs": (
                 lambda d: container(d)["securityContext"].update(readOnlyRootFilesystem=False),
@@ -166,6 +167,11 @@ class SpecTests(unittest.TestCase):
             "name: ok\nowner: team-a\nenvironments: [qa]\n": "SPEC009",
             "name: ok\nowner: team-a\nslo: {availability: 100}\n": "SPEC010",
             "- a list\n": "SPEC000",
+            'name: "ok\\n"\nowner: team-a\n': "SPEC002",
+            "name: ok\nowner: team-a\ntier: [critical]\n": "SPEC004",
+            "name: ok\nowner: team-a\n1: a\ntypo: b\n": "SPEC005",
+            "name: ok\nowner: team-a\nlanguage: [python]\n": "SPEC008",
+            "name: ok\nowner: team-a\nenvironments: [[dev]]\n": "SPEC009",
         }
         for text, expected in cases.items():
             with self.subTest(expected):

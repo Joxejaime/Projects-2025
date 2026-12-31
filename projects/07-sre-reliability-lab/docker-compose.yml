@@ -7,7 +7,7 @@ services:
     environment:
       SHOP_ADMIN_TOKEN: lab-only-token
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081"
     read_only: true
     cap_drop: [ALL]
     security_opt:
@@ -29,7 +29,7 @@ services:
       - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./generated:/etc/prometheus/rules:ro
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     depends_on: [shop-api, alertmanager]
 
   alertmanager:
@@ -38,7 +38,7 @@ services:
     volumes:
       - ./observability/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
     ports:
-      - "9093:9093"
+      - "127.0.0.1:9093:9093"
 
   grafana:
     image: grafana/grafana:11.3.1
@@ -49,5 +49,5 @@ services:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on: [prometheus]

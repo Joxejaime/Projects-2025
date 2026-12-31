@@ -1,14 +1,17 @@
 version: 2
 # Updates go to main as pull requests; CI on the pull request is the gate. Major versions are planned
-# upgrades, not bot pull requests, so few update branches exist at once.
+# upgrades, not bot pull requests. Minor and patch updates of one ecosystem travel together, so few update
+# branches exist at once. The cooldown skips releases younger than a week, when a bad one is usually found;
+# security updates ignore it.
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
-      # Minor and patch updates travel together; a major update gets its own pull request,
-      # so one breaking action cannot hold back the rest.
       actions:
         patterns: ["*"]
         update-types: ["minor", "patch"]
@@ -17,185 +20,64 @@ updates:
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
-    directory: /projects/01-secure-cicd-pipeline
+    directories:
+      - /projects/01-secure-cicd-pipeline
+      - /projects/05-ai-reliability-platform
+      - /projects/06-self-service-platform/examples/generated/orders-api
+      - /projects/07-sre-reliability-lab/demo
     schedule:
       interval: weekly
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: terraform
-    directory: /projects/02-aws-terraform-platform/envs/dev
-    schedule:
-      interval: weekly
-    ignore:
-      # Dependabot does not see "~> 6.70" -> "~> 7.0" as a major. All of a project's directories must move together, by hand.
-      - dependency-name: "hashicorp/aws"
-        versions: [">= 7.0.0"]
-      # A new major is a deliberate migration, not a bot PR.
-      - dependency-name: "hashicorp/aws"
-        update-types: ["version-update:semver-major"]
-  - package-ecosystem: terraform
-    directory: /projects/02-aws-terraform-platform/envs/prod
-    schedule:
-      interval: weekly
-    ignore:
-      # Dependabot does not see "~> 6.70" -> "~> 7.0" as a major. All of a project's directories must move together, by hand.
-      - dependency-name: "hashicorp/aws"
-        versions: [">= 7.0.0"]
-      # A new major is a deliberate migration, not a bot PR.
-      - dependency-name: "hashicorp/aws"
-        update-types: ["version-update:semver-major"]
-  - package-ecosystem: terraform
-    directory: /projects/02-aws-terraform-platform/envs/dev-host
-    schedule:
-      interval: weekly
-    ignore:
-      # Dependabot does not see "~> 6.70" -> "~> 7.0" as a major. All of a project's directories must move together, by hand.
-      - dependency-name: "hashicorp/aws"
-        versions: [">= 7.0.0"]
-      # A new major is a deliberate migration, not a bot PR.
-      - dependency-name: "hashicorp/aws"
-        update-types: ["version-update:semver-major"]
-  - package-ecosystem: terraform
-    directory: /projects/02-aws-terraform-platform/modules/ec2-host
-    schedule:
-      interval: weekly
-    ignore:
-      # Dependabot does not see "~> 6.70" -> "~> 7.0" as a major. All of a project's directories must move together, by hand.
-      - dependency-name: "hashicorp/aws"
-        versions: [">= 7.0.0"]
-      # A new major is a deliberate migration, not a bot PR.
-      - dependency-name: "hashicorp/aws"
-        update-types: ["version-update:semver-major"]
-  - package-ecosystem: pip
-    directory: /projects/02-aws-terraform-platform/ansible
-    schedule:
-      interval: weekly
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: docker
-    directory: /projects/05-ai-reliability-platform
-    schedule:
-      interval: weekly
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: terraform
-    directory: /projects/05-ai-reliability-platform/terraform
-    schedule:
-      interval: weekly
-    ignore:
-      # Dependabot does not see "~> 6.70" -> "~> 7.0" as a major. All of a project's directories must move together, by hand.
-      - dependency-name: "hashicorp/aws"
-        versions: [">= 7.0.0"]
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: terraform
-    directory: /projects/06-self-service-platform/terraform/modules/service-environment
-    schedule:
-      interval: weekly
-    ignore:
-      # Dependabot does not see "~> 6.70" -> "~> 7.0" as a major. All of a project's directories must move together, by hand.
-      - dependency-name: "hashicorp/aws"
-        versions: [">= 7.0.0"]
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: pip
-    directory: /projects/07-sre-reliability-lab
-    schedule:
-      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      docker:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: pip
-    directory: /projects/06-self-service-platform
+    directories:
+      - /projects/02-aws-terraform-platform/ansible
+      - /projects/06-self-service-platform
+      - /projects/07-sre-reliability-lab
+      - /projects/08-disaster-recovery-autopilot
     schedule:
       interval: weekly
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: pip
-    directory: /projects/08-disaster-recovery-autopilot
-    schedule:
-      interval: weekly
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: terraform
-    directory: /projects/08-disaster-recovery-autopilot/infra/backup-bucket
-    schedule:
-      interval: weekly
-    ignore:
-      # Dependabot does not see "~> 6.70" -> "~> 7.0" as a major. All of a project's directories must move together, by hand.
-      - dependency-name: "hashicorp/aws"
-        versions: [">= 7.0.0"]
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: docker
-    directory: /projects/07-sre-reliability-lab/demo
-    schedule:
-      interval: weekly
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: docker
-    directory: /projects/06-self-service-platform/examples/generated/orders-api
-    schedule:
-      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pip:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: terraform
-    directory: /projects/02-aws-terraform-platform/bootstrap
+    directories:
+      - /projects/02-aws-terraform-platform/bootstrap
+      - /projects/02-aws-terraform-platform/envs/dev
+      - /projects/02-aws-terraform-platform/envs/dev-host
+      - /projects/02-aws-terraform-platform/envs/prod
+      - /projects/02-aws-terraform-platform/modules/ec2-host
+      - /projects/02-aws-terraform-platform/modules/ecs-service
+      - /projects/02-aws-terraform-platform/modules/network
+      - /projects/05-ai-reliability-platform/terraform
+      - /projects/06-self-service-platform/infra/services
+      - /projects/06-self-service-platform/terraform/modules/service-environment
+      - /projects/08-disaster-recovery-autopilot/infra/backup-bucket
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      terraform:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
-      # Dependabot does not see "~> 6.70" -> "~> 7.0" as a major. All of a project's directories must move together, by hand.
-      - dependency-name: "hashicorp/aws"
-        versions: [">= 7.0.0"]
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: terraform
-    directory: /projects/02-aws-terraform-platform/modules/network
-    schedule:
-      interval: weekly
-    ignore:
-      # Dependabot does not see "~> 6.70" -> "~> 7.0" as a major. All of a project's directories must move together, by hand.
-      - dependency-name: "hashicorp/aws"
-        versions: [">= 7.0.0"]
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: terraform
-    directory: /projects/02-aws-terraform-platform/modules/ecs-service
-    schedule:
-      interval: weekly
-    ignore:
-      # Dependabot does not see "~> 6.70" -> "~> 7.0" as a major. All of a project's directories must move together, by hand.
-      - dependency-name: "hashicorp/aws"
-        versions: [">= 7.0.0"]
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: terraform
-    directory: /projects/06-self-service-platform/infra/services
-    schedule:
-      interval: weekly
-    ignore:
-      # Dependabot does not see "~> 6.70" -> "~> 7.0" as a major. All of a project's directories must move together, by hand.
+      # Dependabot does not see "~> 6.70" -> "~> 7.0" as a major. All directories must move together, by hand.
       - dependency-name: "hashicorp/aws"
         versions: [">= 7.0.0"]
       - dependency-name: "*"

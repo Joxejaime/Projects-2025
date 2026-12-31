@@ -1,4 +1,5 @@
 import os
+import socket
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
@@ -60,7 +61,7 @@ def test_most_specific_playbook_wins(tmp_path):
 def test_label_placeholders_refuse_unsafe_values(tmp_path):
     book = pb.load(write_playbook(tmp_path, "l", 'name: l\nmatch: {alertname: A}\nsteps:\n  - name: s\n    run: ["echo", "{label.pod}"]\n'))
     assert pb.render("{label.pod}", book, {"pod": "api-7d9f/x"}) == "api-7d9f/x"
-    for evil in ["a; rm -rf /", "$(id)", "--config=/etc/passwd x", "", "-v", "--help", "-rf"]:
+    for evil in ["a; rm -rf /", "$(id)", "--config=/etc/passwd x", "", "-v", "--help", "-rf", "api\n"]:
         with pytest.raises(pb.PlaybookError):
             pb.render("{label.pod}", book, {"pod": evil})
     with pytest.raises(pb.PlaybookError):
@@ -74,6 +75,25 @@ def test_command_step_reports_facts_and_failures(tmp_path):
     bad = pb.load(write_playbook(tmp_path, "bad", FAIL_BOOK))
     result, _ = pb.run_step(bad.steps[0], bad, {})
     assert not result.ok and result.detail == "exit 3"
+    text = 'name: b\nmatch: {alertname: A}\nsteps:\n  - name: not text\n    run: ["{python}", "-c", "import sys; sys.stdout.buffer.write(bytes([255]))"]\n'
+    book = pb.load(write_playbook(tmp_path, "b", text))
+    assert pb.run_step(book.steps[0], book, {})[0].ok
+
+
+def test_answer_that_is_not_http_is_a_failure_not_a_crash(tmp_path):
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+
+        def answer():
+            conn, _ = listener.accept()
+            with conn:
+                conn.recv(1024)
+                conn.sendall(b"not http\r\n\r\n")
+
+        threading.Thread(target=answer, daemon=True).start()
+        text = f"name: g\nmatch: {{alertname: A}}\nsteps:\n  - name: call\n    http: {{url: 'http://127.0.0.1:{listener.getsockname()[1]}/'}}\n"
+        book = pb.load(write_playbook(tmp_path, "g", text))
+        result, _ = pb.run_step(book.steps[0], book, {})
+    assert not result.ok and "invalid HTTP response" in result.detail
 
 
 def test_step_timeout_is_a_failure_not_a_hang(tmp_path):

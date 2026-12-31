@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install ruff
-        run: python -m pip install ruff==0.17.3
+        run: python -m pip install ruff==0.17.8
       - name: Lint
         working-directory: ${{ env.APP_DIR }}/app
         run: ruff check .

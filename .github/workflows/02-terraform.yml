@@ -146,10 +146,7 @@ jobs:
           framework: terraform
           output_format: sarif
           output_file_path: checkov.sarif
-          # Report-only until the first findings are triaged (fix or document each skip),
-          # then flip to false so the scan gates merges.
-          soft_fail: true
-          skip_check: ${{ vars.CHECKOV_SKIPS }}
+          soft_fail: false # a new finding needs a fix, or an inline #checkov:skip with a written reason
       - name: Summarise Checkov findings and drop suppressed results
         if: always()
         run: |
@@ -199,11 +196,14 @@ jobs:
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
       - name: Init with remote state
         working-directory: ${{ env.TF_DIR }}/envs/${{ matrix.env }}
+        env:
+          STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          STATE_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
         run: |
           terraform init -input=false \
-            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="bucket=${STATE_BUCKET}" \
             -backend-config="key=release-tracker/${{ matrix.env }}/terraform.tfstate" \
-            -backend-config="region=${{ vars.AWS_REGION || 'us-east-1' }}" \
+            -backend-config="region=${STATE_REGION}" \
             -backend-config="use_lockfile=true"
       - name: Plan
         working-directory: ${{ env.TF_DIR }}/envs/${{ matrix.env }}
@@ -227,8 +227,8 @@ jobs:
     needs: [static, security]
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Two independent controls, and both are needed. The Environment carries the required
-    # reviewers and the deployment-branch rule (apply only from main); the OIDC trust policy
+    # Two independent controls, and both are needed. The Environment carries the
+    # deployment-branch rule (apply only from main) and any required reviewers; the OIDC trust policy
     # accepts only `repo:<owner>/<repo>:environment:<this one>`, matched exactly. The token
     # for an environment job does not carry the branch, so the branch half cannot live in
     # IAM. AWS_APPLY_ROLE_ARN is set per Environment so each gets only its own role.

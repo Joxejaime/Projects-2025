@@ -16,6 +16,7 @@ conservative character set; anything else fails the step instead of reaching a c
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -156,7 +157,7 @@ def render(value: str, playbook: Playbook, labels: dict) -> str:
             return os.environ[name]
         if ns == "label" and name:
             val = labels.get(name)
-            if val is None or not SAFE_LABEL.match(val):
+            if val is None or not SAFE_LABEL.fullmatch(val):
                 raise PlaybookError(f"label {name!r} is missing or contains unsafe characters")
             return val
         raise PlaybookError(f"unknown placeholder {{{ref}}}")
@@ -181,7 +182,7 @@ def run_step(step: Step, playbook: Playbook, labels: dict) -> tuple[StepResult, 
     try:
         if step.run:
             argv = [render(a, playbook, labels) for a in step.run]
-            proc = subprocess.run(argv, capture_output=True, text=True, timeout=step.timeout, cwd=playbook.path.parent, check=False)  # noqa: S603
+            proc = subprocess.run(argv, capture_output=True, text=True, errors="replace", timeout=step.timeout, cwd=playbook.path.parent, check=False)  # noqa: S603
             output = (proc.stdout + proc.stderr)[-OUTPUT_LIMIT:]
             ok = proc.returncode == 0
             detail = f"exit {proc.returncode}"
@@ -217,6 +218,8 @@ def _fetch(req: urllib.request.Request, timeout: float) -> tuple[int, str]:
             return resp.status, resp.read(OUTPUT_LIMIT).decode(errors="replace")
     except urllib.error.HTTPError as err:
         return err.code, err.read(OUTPUT_LIMIT).decode(errors="replace")
+    except http.client.HTTPException as err:  # a half-started service can answer with something that is not HTTP
+        raise OSError(f"invalid HTTP response: {err!r}") from err
 
 
 def verify(playbook: Playbook, labels: dict, sleep=time.sleep) -> tuple[list[StepResult], dict]:

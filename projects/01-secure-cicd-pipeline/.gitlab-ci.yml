@@ -33,7 +33,7 @@ lint-and-test:
   stage: test
   image: python:3.13-slim
   script:
-    - python -m pip install --quiet ruff==0.17.3
+    - python -m pip install --quiet ruff==0.17.8
     - cd "$APP_DIR/app"
     - ruff check .
     - python -m unittest discover -s tests -v

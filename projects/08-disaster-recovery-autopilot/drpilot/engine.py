@@ -127,6 +127,21 @@ class Responder:
 
     # ---- automated recovery ----------------------------------------------------------------------
     def _recover(self, incident_id: str, book: pb.Playbook, labels: dict) -> None:
+        try:
+            self._run_playbook(incident_id, book, labels)
+        except Exception as err:  # nobody watches this thread: an unexpected error must page, not leave "running"
+            reason = f"Automation stopped on an unexpected error ({err!r}); paging a human"
+
+            def stop(i: Incident) -> None:
+                i.recovery_state = "failed"
+                i.log(self.clock(), "escalation", reason)
+
+            self._update(incident_id, stop)
+        with self.lock:
+            self.threads.pop(incident_id, None)
+            self._maybe_finalize(self.store.get(incident_id))
+
+    def _run_playbook(self, incident_id: str, book: pb.Playbook, labels: dict) -> None:
         recovered = False
         for number in range(1, book.max_attempts + 1):
             attempt = Attempt(number, iso(self.clock()))
@@ -170,9 +185,6 @@ class Responder:
                 i.log(self.clock(), "escalation", f"Automation gave up after {book.max_attempts} attempt(s); paging a human")
 
             self._update(incident_id, give_up)
-        with self.lock:
-            self.threads.pop(incident_id, None)
-            self._maybe_finalize(self.store.get(incident_id))
 
     def _update(self, incident_id: str, change: Callable[[Incident], None]) -> None:
         with self.lock:
