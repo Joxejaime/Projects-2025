@@ -26,6 +26,8 @@ python3 scripts/scorecard/collect.py --profile <read-only profile>
 python3 scripts/scorecard/render.py      # rewrites the tables and lists sentences to fix by hand
 ```
 
+A rebuilt server gets a new id. Update `instance_ids` in `config.json` after a rebuild, or its CPU shows as "not read".
+
 The profile needs only `cloudwatch:GetMetricData`, `cloudwatch:DescribeAlarms`, `ce:GetCostAndUsage`, `s3:ListBucket` on the backup
 buckets and `s3:GetObject` on the manifests only, so it cannot read a database dump. `collect.py` refuses any other AWS operation. Each run makes one Cost Explorer request, which AWS
 bills. Snapshots hold counts and dates, never account ids, instance ids or bucket names.
