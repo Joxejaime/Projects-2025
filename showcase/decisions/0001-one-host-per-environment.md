@@ -18,7 +18,8 @@ are kept portable so the move to ECS and RDS does not change them.
 
 ## Consequences (measured, 2026-12-07 to 2026-12-13 unless noted)
 - Cost: $17.30 over 33 days on dev, about $0.52 a day; about $0.98 a day with production added.
-- Load: average CPU 3.5% on dev and 3.4% on production, with a production peak of 48.0%. A 2026-11-30 read-only load test
+- Load: in the week to 2026-12-13, average CPU 3.5% on dev and 3.4% on production, with a production peak of 48.0%. In the week to 2026-12-31,
+  when requests rose to 5,175 (3,129 of them on production on 2026-12-31), production averaged 3.4% with a peak of 28.5%. A 2026-11-30 read-only load test
   reached 1,365 requests a second with 0 errors.
 - Not zero-downtime: one deploy measured about 7 seconds of 502 while the containers were replaced.
 - A single host is a single point of failure. A stopped API was detected in 8 min 6 s and recovered in about 5 s once started.

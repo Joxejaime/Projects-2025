@@ -11,9 +11,9 @@ I live in Managua, Nicaragua. I am available for **remote roles across Latin Ame
 
 | | |
 |---|---|
-| **A live product** | I co-founded [FutIn](showcase/4-fut-in.md). It runs on AWS. Terraform builds it, and GitHub Actions deploys it with no stored keys and no SSH. In the week to 2026-12-30: 1,965 requests, 0 server errors, 97.9% under 250 ms |
+| **A live product** | I co-founded [FutIn](showcase/4-fut-in.md). It runs on AWS. Terraform builds it, and GitHub Actions deploys it with no stored keys and no SSH. In the week to 2026-12-31: 5,175 requests, 0 server errors, 99.0% under 250 ms |
 | **Failures, practised** | I stopped its API on purpose. The alarm started after 8 min 6 s. The site was back about 5 s after the restart ([drill](showcase/4-fut-in.md#the-drill-on-2026-11-30)) |
-| **Backups that restore** | Each night, the system restores the backup and checks it before the upload. Result on 2026-12-31: 21 of 21 on production, and 15 of 21 on dev, which was switched off on the other 6 nights ([how](projects/08-disaster-recovery-autopilot/README.md)) |
+| **Backups that restore** | Each night, the system restores the backup and checks it before the upload. Result on 2027-01-01: 22 of 22 on production, and 16 of 32 on dev, which was switched off on the other 16 nights ([how](projects/08-disaster-recovery-autopilot/README.md)) |
 | **Eight tested components** | Delivery, AWS, Kubernetes, observability, AI gateway, developer platform, SRE and disaster recovery. Each component has its own pipeline |
 
 | Time you have | Read this |
@@ -58,24 +58,24 @@ FutIn has two environments:
   link wakes it. This is applied: it paused itself once on 2026-12-14, and a deploy woke it in about 31 s. The time
   to wake it from the link is not measured yet.
 - **Production** (`main`) went live at futin.app on 2026-12-10, applied with Terraform. It started with the accounts
-  of the closed test, copied from dev with the counts checked. It had 20 accounts on 2026-12-14. The Play closed-test
+  of the closed test, copied from dev with the counts checked. It had 20 accounts on 2026-12-14 and 29 on 2027-01-01, with 38 match ratings. The Play closed-test
   build uses it.
 
 The Android app is in the Google Play closed test with 12 testers (since 2026-12-11). The iPhone app is on
 TestFlight, and Apple has not approved it yet. No store has published the app (2026-12-31). The source code is private. The architecture, the decisions and the evidence are public.
 
 <!-- scorecard:summary -->
-| AWS, 2026-12-24 to 2026-12-30 (read 2026-12-31) | |
+| AWS, 2026-12-25 to 2026-12-31 (read 2027-01-01) | |
 |---|---|
-| Requests | 1,965 (dev 4, production 1,961) |
+| Requests | 5,175 (dev 86, production 5,089) |
 | Server errors (5xx) | 0 |
-| Under 250 ms | 97.9% (the target is 95%) |
-| Host CPU, dev | not read |
-| Host CPU, production | 3.4% average, 23.2% peak |
-| Alarms in `OK` | 20 of 20 on 2026-12-31 |
-| Nightly backups in S3, dev | 15 of 21 verified (2026-12-01 to 2026-12-21) |
-| Nightly backups in S3, production | 21 of 21 verified (2026-12-11 to 2026-12-31) |
-| AWS usage for the period | $5.58 (the last day can still grow) |
+| Under 250 ms | 99.0% (the target is 95%) |
+| Host CPU, dev | 4.0% average, 43.7% peak |
+| Host CPU, production | 3.4% average, 28.5% peak |
+| Alarms in `OK` | 20 of 20 on 2027-01-01 |
+| Nightly backups in S3, dev | 16 of 32 verified (2026-12-01 to 2027-01-01) |
+| Nightly backups in S3, production | 22 of 22 verified (2026-12-11 to 2027-01-01) |
+| AWS usage for the period | $5.41 (the last day can still grow) |
 <!-- /scorecard:summary -->
 
 <sub>A script makes this table from a [dated snapshot](scripts/scorecard/README.md). CI fails when the two are different.</sub>
@@ -83,7 +83,7 @@ TestFlight, and Apple has not approved it yet. No store has published the app (2
 | Also measured | |
 |---|---|
 | Uptime (Route 53 HTTPS check, 16 locations) | Dev: 99.98% of samples healthy. Production: 100% healthy from 2026-12-11 (91.2% on launch day, 2026-12-10) |
-| Cost | $31.18 of usage in 50 days, to 2026-12-30: about $0.62 a day, and about $0.98 a day with both servers. AWS credits paid all of it. Dev now pauses when idle, which saves at most about $0.29 a day |
+| Cost | $31.18 of usage in 50 days, to 2026-12-30: about $0.62 a day, and about $0.98 a day with both servers. AWS credits paid all of it. Dev now pauses when idle, which saved about $0.19 a day over 2026-12-22 to 2026-12-30 (at most $0.29) |
 | Alarms that have fired | The three alarms of production, at its start on 2026-12-10. No burn-rate alarm has fired |
 | Outage drill, 2026-11-30 | The alarm started after 8 min 6 s. The site was back about 5 s after the API restart. Since 2026-12-21 production checks every minute; that is not measured yet |
 | Lost dev server, 2026-12-21 | Rebuilt four times. Before the fixes: scripts 15:32, Ansible 36:34 (with 2 manual restores). After the fixes: scripts 12:52, Ansible 7:50 (no manual fix) ([the four runs](projects/02-aws-terraform-platform/docs/futin-drill-2026-12-21.md)) |
@@ -111,7 +111,7 @@ outage that affected users, the detection time of the faster outage alarm (live 
 | **[A postmortem, and a tool tested against it](projects/08-disaster-recovery-autopilot/postmortems/evaluations/futin-2026-12-10.md)** | I replayed three real alarms. This showed what the tool misses. It also showed that my own postmortem had one alarm wrong |
 | **[Decisions written down](showcase/decisions/README.md)** | Four decision records and a [capacity and cost model](showcase/capacity-and-cost.md). Each one says what would change the choice |
 
-**Not proven yet:** an outage that affected real users, a Kubernetes cluster that stays up, and scale above about 20 accounts.
+**Not proven yet:** an outage that affected real users, a Kubernetes cluster that stays up, and scale above about 30 accounts.
 The [full list](#what-is-proven-and-what-is-not) is below.
 
 ---

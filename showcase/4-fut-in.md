@@ -51,7 +51,7 @@ architecture and the decisions are public here, and the source is available on r
   minutes after the last request. One wake-up was timed later that day, by a deploy that found the server stopped: `/health`
   answered 200 about 31 s after the pipeline step that starts it (the private link itself was not timed).
 - **Kept it cheap and safe.** The first 33 days cost $17.30 of usage, about $0.52 a day, all covered by AWS credits; with production added,
-  the last three days ran about $0.98 a day. A budget and cost anomaly monitor email
+  the last three days ran about $0.98 a day. With dev pausing when idle, the bill averaged $0.79 a day over 2026-12-22 to 2026-12-30. A budget and cost anomaly monitor email
   me before spend drifts; Trivy, gitleaks and Checkov gates; a pen test on 2026-12-08 found and fixed a race, then blocked 119 of 119 attacks (on a development
   PC, not AWS).
 
@@ -62,17 +62,17 @@ all week; production has run since 2026-12-10 20:19 UTC, so it has 4 of the 7 da
 production on 2026-12-11.
 
 <!-- scorecard:summary -->
-| AWS, 2026-12-24 to 2026-12-30 (read 2026-12-31) | |
+| AWS, 2026-12-25 to 2026-12-31 (read 2027-01-01) | |
 |---|---|
-| Requests | 1,965 (dev 4, production 1,961) |
+| Requests | 5,175 (dev 86, production 5,089) |
 | Server errors (5xx) | 0 |
-| Under 250 ms | 97.9% (the target is 95%) |
-| Host CPU, dev | not read |
-| Host CPU, production | 3.4% average, 23.2% peak |
-| Alarms in `OK` | 20 of 20 on 2026-12-31 |
-| Nightly backups in S3, dev | 15 of 21 verified (2026-12-01 to 2026-12-21) |
-| Nightly backups in S3, production | 21 of 21 verified (2026-12-11 to 2026-12-31) |
-| AWS usage for the period | $5.58 (the last day can still grow) |
+| Under 250 ms | 99.0% (the target is 95%) |
+| Host CPU, dev | 4.0% average, 43.7% peak |
+| Host CPU, production | 3.4% average, 28.5% peak |
+| Alarms in `OK` | 20 of 20 on 2027-01-01 |
+| Nightly backups in S3, dev | 16 of 32 verified (2026-12-01 to 2027-01-01) |
+| Nightly backups in S3, production | 22 of 22 verified (2026-12-11 to 2027-01-01) |
+| AWS usage for the period | $5.41 (the last day can still grow) |
 <!-- /scorecard:summary -->
 
 This table and the usage table below show the newest week. They are generated from a [dated snapshot](../scripts/scorecard/README.md), and
@@ -108,23 +108,26 @@ Usage per day in the newest week, counted from the API's own request metric (dev
 <!-- scorecard:usage -->
 | Day (UTC) | Dev requests | Production requests | Slower than 250 ms |
 |---|---|---|---|
-| 2026-12-24 | no data | 1 | 0 |
 | 2026-12-25 | no data | 35 | 0 |
 | 2026-12-26 | 1 | 271 | 2 |
 | 2026-12-27 | no data | 92 | 0 |
 | 2026-12-28 | no data | 16 | 0 |
 | 2026-12-29 | no data | 353 | 7 |
 | 2026-12-30 | 3 | 1,193 | 33 |
+| 2026-12-31 | 82 | 3,129 | 8 |
 <!-- /scorecard:usage -->
 
 The daily counts for 2026-12-07 to 2026-12-13, and what they can and cannot say about the two SLOs, are in the
 [SLO report](../projects/07-sre-reliability-lab/reports/futin-slo-2026-12-07_13.md).
 
-Production's database, counted in the verified backup taken at 2026-12-14 03:15 UTC (demo mode is refused there, so these
-are real accounts): 20 accounts, 8 groups, 9 matches, 18 sign-ups and 8 guest places, and no ratings yet. It started
-with the 9 accounts and 7 matches copied from dev on 2026-12-11, had 18 accounts a day later and 20 from the evening of
-2026-12-12. Dev's database (21 accounts, 7 groups, 10 matches, 83 ratings at its last backup) is not usage: it holds the
-showroom's demo players and demo data.
+Production's database, counted in the verified backup taken at 2027-01-01 03:49 UTC (demo mode is refused there, so these
+are real accounts): 29 accounts, 17 groups, 18 matches, 40 sign-ups, 27 guest places and 38 ratings. It started with the 9
+accounts and 7 matches copied from dev on 2026-12-11, had 18 accounts a day later and 20 from the evening of 2026-12-12. The
+nightly 03:15 backups show the rest: 22 accounts on 2026-12-24, 26 on 2026-12-31 and 28 on 2027-01-01, with groups going from 8
+on 2026-12-26 to 16, and ratings from 2 to 38 in the 24 hours to 03:15 on 2027-01-01. That fits the traffic: 2026-12-31 was
+the busiest day so far, with 3,129 requests on production. Dev's database (21 accounts, 7 groups, 11 matches, 83 ratings at its
+last backup, 2027-01-01 04:45 UTC) is not usage: it holds the showroom's demo players and demo data. Every figure in this
+paragraph is a row count from a backup manifest, read on 2027-01-01 ([the read](evidence/aws-read-2027-01-01.md)).
 
 ## The drill on 2026-11-30
 
@@ -274,7 +277,7 @@ failed task were not exercised, production has no copy of it, and the pipeline d
 ## Not yet proven
 
 - **Request-level numbers at real scale.** The two environments together served 4,584 requests in the week to 2026-12-13,
-  1,109 in the week to 2026-12-19 and 1,965 in the week to 2026-12-30, with 0 server errors, which is too little to judge the SLOs or the burn-rate alarms.
+  1,109 in the week to 2026-12-19, 1,965 in the week to 2026-12-30 and 5,175 in the week to 2026-12-31, with 0 server errors in all of them. That is still too little to judge the SLOs or the burn-rate alarms.
 - **A real outage.** The `app-down` alarm exists since 2026-11-28. It fired in the drill above and on production's own bring-up
   on 2026-12-10 (before anyone used it), never for an outage that affected users. It is
   built on an in-region probe because the Route 53 health check's alarm would have to live in us-east-1, which my
@@ -288,12 +291,13 @@ failed task were not exercised, production has no copy of it, and the pipeline d
   data, copied from `dev` that day (9 accounts, 5 groups, 7 matches; the count of every table was compared, then a
   verified backup). The app is not publicly released: production's web shows the home page, the legal pages and
   "open in FutIn" links, with the web app unlisted, and the Google Play closed-test build points at it. Its usage is small
-  and measured above (1,941 requests in 4 days, 20 accounts, 18 sign-ups); I have not measured it under a larger group.
+  and measured above (5,089 production requests in the week to 2026-12-31, and 29 accounts and 40 sign-ups on 2027-01-01); I have not measured it under a larger group.
 - **The next environment under load.** It was rehearsed once on dev with demo settings; HTTPS, sign-in, autoscaling,
   recovery from a failed task and a production copy are untested.
 - **Dev pausing itself, beyond one pause.** It is applied, paused and was woken once on 2026-12-14 (see above); the wake-up
-  from the private link has not been timed, and dev stayed stopped from 2026-12-14 to 2026-12-20, so it has not shown how it behaves when used daily. The
-  measured figures on this page were taken before it, with dev always on.
+  from the private link has not been timed, and dev stayed stopped from 2026-12-14 to 2026-12-20, so it has not shown how it behaves when used daily. From 2026-12-15 to 2026-12-30 it ran about 29
+  of 384 hours, on four days by billed hours ([read 2027-01-01](evidence/aws-read-2027-01-01.md)). The
+  figures of the first week (2026-12-07 to 2026-12-13) were taken before pausing, with dev always on.
 - **The app on iPhone, and on more than one Android phone.** Version 0.9.1 opens and runs on one real Android phone and is in Google Play's closed test.
   Version 0.9.4 is available in that test since 2026-12-31, and on iPhone it was uploaded for TestFlight, with no test on a real iPhone recorded here (2026-12-31).
   Sign in with Google is switched on for the web in production since 2026-12-12. I have
