@@ -23,6 +23,8 @@ same drill before it replaces anything. A backup also runs before every deploy a
   it without the data checks, because that data may be the broken data. The copy is named `-suspect` and its manifest reads
   `checks=skipped`. When read on 2026-12-23, dev had 8 of these, all dated 2026-12-20 or 2026-12-21, the days of the recovery
   drills (I did not match each one to a drill run), and production had none.
+- When read on 2027-01-01, production had all 22 nightly backups from 2026-12-11 and every one read `checks=passed`. Dev had 16 of 32 nights,
+  because a paused server takes no nightly backup; it backs up before it pauses instead.
 - A restore drill on production (2026-12-14): checksum matched, data checks clean, 19 of 19 table counts matched, restore
   in 2 s, whole drill in 12 s, live data untouched. That is a small database, so the timing says the mechanism works, not
   how long a large restore takes.

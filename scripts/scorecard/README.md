@@ -5,7 +5,7 @@ JSON snapshot instead of being edited by hand.
 
 | File | What it does | Status |
 |---|---|---|
-| `snapshots/YYYY-MM-DD.json` | The numbers, and the date they were read from AWS | 2026-12-20 and 2026-12-31 were collected. 2026-12-14 was copied by hand from the FutIn page; its daily request counts matched a later direct read |
+| `snapshots/YYYY-MM-DD.json` | The numbers, and the date they were read from AWS | 2026-12-20 and 2026-12-31 were collected. 2027-01-01 was read through an AWS connector with the same queries, not by `collect.py`, and has dev CPU filled in (2026-12-31 had `null`). 2026-12-14 was copied by hand from the FutIn page; its daily request counts matched a later direct read |
 | `render.py` | Rewrites the tables, and checks figures repeated in sentences | Tested; runs in CI |
 | `collect.py` | Reads CloudWatch, Cost Explorer and S3 and writes a new snapshot | First run on 2026-12-20, through a read-only role. Tested offline on made-up responses |
 
@@ -25,6 +25,8 @@ cp scripts/scorecard/config.example.json scripts/scorecard/config.json   # fill 
 python3 scripts/scorecard/collect.py --profile <read-only profile>
 python3 scripts/scorecard/render.py      # rewrites the tables and lists sentences to fix by hand
 ```
+
+A rebuilt server gets a new id. Update `instance_ids` in `config.json` after a rebuild, or its CPU shows as "not read".
 
 The profile needs only `cloudwatch:GetMetricData`, `cloudwatch:DescribeAlarms`, `ce:GetCostAndUsage`, `s3:ListBucket` on the backup
 buckets and `s3:GetObject` on the manifests only, so it cannot read a database dump. `collect.py` refuses any other AWS operation. Each run makes one Cost Explorer request, which AWS

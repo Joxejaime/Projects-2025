@@ -14,7 +14,7 @@ features are described at the [end of the page](#the-product-behind-it).
 It is **live and running** on an AWS EC2 instance that I created and configured myself, with Terraform adapted from
 component 02, and every push to `dev` is deployed to it by GitHub Actions. Test users are using it now (a closed test,
 not a public release). `dev` is the test environment, and `main` is production at https://futin.app (applied on 2026-12-10; it holds the closed test's accounts, copied from dev, and the Google Play
-closed-test build points at it); CI runs on both. The Android app is in Google Play's closed test with 12 testers (since 2026-12-11); the iPhone app is on TestFlight, and Apple has not approved it yet (2026-12-31). Neither store has published the app. The source is in a private repository because the app is headed to the App Store and Google Play; the
+closed-test build points at it); CI runs on both. The Android app is in Google Play's closed test with 12 testers (since 2026-12-11); the iPhone app is on TestFlight. Version 0.9.4 is in both tests: on iPhone it passed Apple's beta review and is open to external testers (App Store Connect, 2027-01-01). Testers use both (my statement, not something the data shows). Apple has not approved the app for the App Store, and neither store has published it. The source is in a private repository because the app is headed to the App Store and Google Play; the
 architecture and the decisions are public here, and the source is available on request for hiring processes.
 
 ![FutIn architecture: clients reach Caddy, the API and PostgreSQL on one EC2 host per environment (dev and production); GitHub Actions pushes to ECR through OIDC and deploys over SSM; nightly backups go to S3; CloudWatch watches both and emails alarms](schematics/4-pickup-football.svg)
@@ -34,10 +34,10 @@ architecture and the decisions are public here, and the source is available on r
   UTC), `cpu-credits-low` for 55 minutes (a new server starts with no CPU credits and had not earned 10 yet) and `backup-missing` for 3 hours,
   until verified backups started arriving in S3.
 - **Made it observable.** Two written SLOs, an uptime probe, request counts reported every minute and CloudWatch alarms (20 across dev and production, all OK when I read AWS on
-  2026-12-14, 2026-12-20, 2026-12-21 and 2026-12-31, twelve of them error-budget burn alarms). Alarm emails go to several addresses.
+  2026-12-14, 2026-12-20, 2026-12-21, 2026-12-31 and 2027-01-01, twelve of them error-budget burn alarms). Alarm emails go to several addresses.
 - **Made data loss detectable.** Each nightly backup is restored into a scratch database and checked against a SHA-256 and
-  exact row counts before it is uploaded: on 2026-12-31, 21 of 21 nights were verified on production (2026-12-11 to 2026-12-31), and 15 of 21 on dev
-  (2026-12-01 to 2026-12-21; it was switched off on the other 6 nights, 2026-12-15 to 2026-12-20). Backups are kept 30 days.
+  exact row counts before it is uploaded: on 2027-01-01, 22 of 22 nights were verified on production (2026-12-11 to 2027-01-01), and 16 of 32 on dev
+  (2026-12-01 to 2027-01-01; it was switched off on the other 16 nights). Backups are kept 30 days.
 - **Tested failure on the real server.** On 2026-11-30 I stopped the API on purpose: the alarm fired after 8 min 6 s and the
   site was back about 5 s after the restart. A read-only load test sent about 113,000 requests with 0 errors.
 - **Made dev pause itself when idle (applied 2026-12-14, first pause observed the same day).** After 120 minutes without app requests the dev
@@ -51,7 +51,7 @@ architecture and the decisions are public here, and the source is available on r
   minutes after the last request. One wake-up was timed later that day, by a deploy that found the server stopped: `/health`
   answered 200 about 31 s after the pipeline step that starts it (the private link itself was not timed).
 - **Kept it cheap and safe.** The first 33 days cost $17.30 of usage, about $0.52 a day, all covered by AWS credits; with production added,
-  the last three days ran about $0.98 a day. A budget and cost anomaly monitor email
+  the last three days ran about $0.98 a day. With dev pausing when idle, the bill averaged $0.79 a day over 2026-12-22 to 2026-12-30. A budget and cost anomaly monitor email
   me before spend drifts; Trivy, gitleaks and Checkov gates; a pen test on 2026-12-08 found and fixed a race, then blocked 119 of 119 attacks (on a development
   PC, not AWS).
 
@@ -62,17 +62,17 @@ all week; production has run since 2026-12-10 20:19 UTC, so it has 4 of the 7 da
 production on 2026-12-11.
 
 <!-- scorecard:summary -->
-| AWS, 2026-12-24 to 2026-12-30 (read 2026-12-31) | |
+| AWS, 2026-12-25 to 2026-12-31 (read 2027-01-01) | |
 |---|---|
-| Requests | 1,965 (dev 4, production 1,961) |
+| Requests | 5,175 (dev 86, production 5,089) |
 | Server errors (5xx) | 0 |
-| Under 250 ms | 97.9% (the target is 95%) |
-| Host CPU, dev | not read |
-| Host CPU, production | 3.4% average, 23.2% peak |
-| Alarms in `OK` | 20 of 20 on 2026-12-31 |
-| Nightly backups in S3, dev | 15 of 21 verified (2026-12-01 to 2026-12-21) |
-| Nightly backups in S3, production | 21 of 21 verified (2026-12-11 to 2026-12-31) |
-| AWS usage for the period | $5.58 (the last day can still grow) |
+| Under 250 ms | 99.0% (the target is 95%) |
+| Host CPU, dev | 4.0% average, 43.7% peak |
+| Host CPU, production | 3.4% average, 28.5% peak |
+| Alarms in `OK` | 20 of 20 on 2027-01-01 |
+| Nightly backups in S3, dev | 16 of 32 verified (2026-12-01 to 2027-01-01) |
+| Nightly backups in S3, production | 22 of 22 verified (2026-12-11 to 2027-01-01) |
+| AWS usage for the period | $5.41 (the last day can still grow) |
 <!-- /scorecard:summary -->
 
 This table and the usage table below show the newest week. They are generated from a [dated snapshot](../scripts/scorecard/README.md), and
@@ -108,23 +108,27 @@ Usage per day in the newest week, counted from the API's own request metric (dev
 <!-- scorecard:usage -->
 | Day (UTC) | Dev requests | Production requests | Slower than 250 ms |
 |---|---|---|---|
-| 2026-12-24 | no data | 1 | 0 |
 | 2026-12-25 | no data | 35 | 0 |
 | 2026-12-26 | 1 | 271 | 2 |
 | 2026-12-27 | no data | 92 | 0 |
 | 2026-12-28 | no data | 16 | 0 |
 | 2026-12-29 | no data | 353 | 7 |
 | 2026-12-30 | 3 | 1,193 | 33 |
+| 2026-12-31 | 82 | 3,129 | 8 |
 <!-- /scorecard:usage -->
 
 The daily counts for 2026-12-07 to 2026-12-13, and what they can and cannot say about the two SLOs, are in the
 [SLO report](../projects/07-sre-reliability-lab/reports/futin-slo-2026-12-07_13.md).
 
-Production's database, counted in the verified backup taken at 2026-12-14 03:15 UTC (demo mode is refused there, so these
-are real accounts): 20 accounts, 8 groups, 9 matches, 18 sign-ups and 8 guest places, and no ratings yet. It started
-with the 9 accounts and 7 matches copied from dev on 2026-12-11, had 18 accounts a day later and 20 from the evening of
-2026-12-12. Dev's database (21 accounts, 7 groups, 10 matches, 83 ratings at its last backup) is not usage: it holds the
-showroom's demo players and demo data.
+Production's database, counted in the verified backup taken at 2027-01-01 03:49 UTC (demo mode is refused there, so these
+are real accounts): 29 accounts, 17 groups, 18 matches, 40 sign-ups, 27 guest places and 38 ratings. It started with the 9
+accounts and 7 matches copied from dev on 2026-12-11, had 18 accounts a day later and 20 from the evening of 2026-12-12. The
+nightly 03:15 backups show the rest: 22 accounts on 2026-12-24, 26 on 2026-12-31 and 28 on 2027-01-01, with groups going from 8
+on 2026-12-26 to 16, and ratings from 2 to 38 in the 24 hours to 03:15 on 2027-01-01. That fits the traffic: 2026-12-31 was
+the busiest day so far, with 3,129 requests on production. Dev's database (21 accounts, 7 groups, 11 matches, 83 ratings at its
+last backup, 2027-01-01 04:45 UTC) is not usage: it holds the showroom's demo players and demo data. Every figure in this
+paragraph is a row count from a backup manifest, read on 2027-01-01 ([the read](evidence/aws-read-2027-01-01.md)). The growth is real use by
+iPhone (TestFlight) and Android testers. The manifests hold row counts and not the platform, so that part is my statement and not something the data shows.
 
 ## The drill on 2026-11-30
 
@@ -274,7 +278,7 @@ failed task were not exercised, production has no copy of it, and the pipeline d
 ## Not yet proven
 
 - **Request-level numbers at real scale.** The two environments together served 4,584 requests in the week to 2026-12-13,
-  1,109 in the week to 2026-12-19 and 1,965 in the week to 2026-12-30, with 0 server errors, which is too little to judge the SLOs or the burn-rate alarms.
+  1,109 in the week to 2026-12-19, 1,965 in the week to 2026-12-30 and 5,175 in the week to 2026-12-31, with 0 server errors in all of them. That is still too little to judge the SLOs or the burn-rate alarms.
 - **A real outage.** The `app-down` alarm exists since 2026-11-28. It fired in the drill above and on production's own bring-up
   on 2026-12-10 (before anyone used it), never for an outage that affected users. It is
   built on an in-region probe because the Route 53 health check's alarm would have to live in us-east-1, which my
@@ -288,14 +292,16 @@ failed task were not exercised, production has no copy of it, and the pipeline d
   data, copied from `dev` that day (9 accounts, 5 groups, 7 matches; the count of every table was compared, then a
   verified backup). The app is not publicly released: production's web shows the home page, the legal pages and
   "open in FutIn" links, with the web app unlisted, and the Google Play closed-test build points at it. Its usage is small
-  and measured above (1,941 requests in 4 days, 20 accounts, 18 sign-ups); I have not measured it under a larger group.
+  and measured above (5,089 production requests in the week to 2026-12-31, and 29 accounts and 40 sign-ups on 2027-01-01); I have not measured it under a larger group.
 - **The next environment under load.** It was rehearsed once on dev with demo settings; HTTPS, sign-in, autoscaling,
   recovery from a failed task and a production copy are untested.
 - **Dev pausing itself, beyond one pause.** It is applied, paused and was woken once on 2026-12-14 (see above); the wake-up
-  from the private link has not been timed, and dev stayed stopped from 2026-12-14 to 2026-12-20, so it has not shown how it behaves when used daily. The
-  measured figures on this page were taken before it, with dev always on.
-- **The app on iPhone, and on more than one Android phone.** Version 0.9.1 opens and runs on one real Android phone and is in Google Play's closed test.
-  Version 0.9.4 is available in that test since 2026-12-31, and on iPhone it was uploaded for TestFlight, with no test on a real iPhone recorded here (2026-12-31).
+  from the private link has not been timed, and dev stayed stopped from 2026-12-14 to 2026-12-20, so it has not shown how it behaves when used daily. From 2026-12-15 to 2026-12-30 it ran about 29
+  of 384 hours, on four days by billed hours ([read 2027-01-01](evidence/aws-read-2027-01-01.md)). The
+  figures of the first week (2026-12-07 to 2026-12-13) were taken before pausing, with dev always on.
+- **The app on iPhone, and on more than one Android phone.** Testers use it on iPhone and on Android (my statement on 2027-01-01; the database does not record the platform),
+  but the tests are not recorded here, so this stays listed until they are. Version 0.9.1 opens and runs on one real Android phone and is in Google Play's closed test.
+  Version 0.9.4 is available in that test since 2026-12-31. On iPhone it passed Apple's beta review and is open to external TestFlight testers (2027-01-01); no test on a real iPhone is recorded here.
   Sign in with Google is switched on for the web in production since 2026-12-12. I have
   signed in with it since that day and it works, but that is my own report: no log or test in the repository records it. Sign in with Apple is tested only against locally signed test tokens, and the paid
   plans have not taken a real store purchase. No real ad has been served either: the AdMob account is approved, but the two apps wait for a public store listing.
@@ -329,7 +335,7 @@ failed task were not exercised, production has no copy of it, and the pipeline d
 | Data safety (from [08](../projects/08-disaster-recovery-autopilot/README.md)) | Database accepts encrypted connections only; each nightly backup is restored into a scratch database and checked when it is taken, and carries a SHA-256 and exact row counts; a backup of live data that fails its integrity checks is refused; `restore.sh` runs the drill before replacing anything |
 | Reliability practice (from [07](../projects/07-sre-reliability-lab/README.md)) | Game days with hypotheses and measured results: crashes, a memory leak and spoofed addresses, then damaged backups and broken live data (both on a development PC), the outage and load drill on the AWS server (2026-11-30), and four rebuilds of a lost dev server on AWS (2026-12-21), with and without the Ansible runbook ([the drills](../projects/02-aws-terraform-platform/docs/futin-drill-2026-12-21.md)). Runbooks per alarm, written recovery targets and a postmortem template |
 | Application security | Rotating refresh tokens with reuse detection, login lockout per email and address (so one attacker cannot lock the owner out) with a cap across addresses, a default rate limit on every API route, row locks so a roster never overfills. A security audit and pen test on 2026-12-08, against the production stack on a development PC (not AWS): four findings fixed (a race that could leave a group with two owners, the lockout, the missing default limit, vulnerable packages), two accepted with reasons; afterwards 119 of 119 attacks blocked (sign-in, access between groups, injection, uploads, races, exposure), 0 server errors |
-| Release readiness | Production was applied on 2026-12-10 (about $14–15 a month): a second server like dev, demo mode refused, and a real domain (futin.app), sender, moderators and alert email required before it starts. The app is named FutIn (store id `com.futin.app`); the store checklist, listing texts and privacy answers are ready. A signed Android build is in Google Play's closed test with 12 testers (since 2026-12-11; Google has not granted production access yet). Version 0.9.2 reached the production server on 2026-12-30, through a pull request from `dev` to `main` and the CI deploy, and `/health` answered `ok` afterwards. Versions 0.9.3 and 0.9.4 were deployed the same way on 2026-12-31. On the stores, 0.9.4 for Android is in the closed test, and 0.9.4 for iPhone was uploaded for TestFlight; Apple has not approved the app yet. The app ships on the phone stores only: production's web shows a FutIn home page, the legal pages and "open in FutIn" links, while the dev server keeps the whole web app |
+| Release readiness | Production was applied on 2026-12-10 (about $14–15 a month): a second server like dev, demo mode refused, and a real domain (futin.app), sender, moderators and alert email required before it starts. The app is named FutIn (store id `com.futin.app`); the store checklist, listing texts and privacy answers are ready. A signed Android build is in Google Play's closed test with 12 testers (since 2026-12-11; Google has not granted production access yet). Version 0.9.2 reached the production server on 2026-12-30, through a pull request from `dev` to `main` and the CI deploy, and `/health` answered `ok` afterwards. Versions 0.9.3 and 0.9.4 were deployed the same way on 2026-12-31. On the stores, 0.9.4 for Android is in the closed test, and 0.9.4 for iPhone passed Apple's beta review and is open to external TestFlight testers (2027-01-01); Apple has not approved the app for the App Store yet. The app ships on the phone stores only: production's web shows a FutIn home page, the legal pages and "open in FutIn" links, while the dev server keeps the whole web app |
 
 ## The cost decision
 

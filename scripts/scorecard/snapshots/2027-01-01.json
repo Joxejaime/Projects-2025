@@ -1,0 +1,87 @@
+{
+  "read_on": "2027-01-01",
+  "source": "connector-read",
+  "source_note": "Read on 2027-01-01 through an AWS connector in a Claude Code session, with the same CloudWatch, Cost Explorer and S3 queries as scripts/scorecard/collect.py. Not written by collect.py, so it does not go through the collector's read-only guard or its config file. Dev CPU is filled in from the current dev instance (the 2026-12-31 snapshot had null). Nightly backups are counted from the manifest names at 03:xx UTC. The last day's cost was still incomplete in Cost Explorer (17.3 EC2 hours billed).",
+  "period": {
+    "first_day": "2026-12-25",
+    "last_day": "2026-12-31"
+  },
+  "requests": {
+    "days": [
+      {
+        "day": "2026-12-25",
+        "dev": null,
+        "production": 35,
+        "slow": 0
+      },
+      {
+        "day": "2026-12-26",
+        "dev": 1,
+        "production": 271,
+        "slow": 2
+      },
+      {
+        "day": "2026-12-27",
+        "dev": null,
+        "production": 92,
+        "slow": 0
+      },
+      {
+        "day": "2026-12-28",
+        "dev": null,
+        "production": 16,
+        "slow": 0
+      },
+      {
+        "day": "2026-12-29",
+        "dev": null,
+        "production": 353,
+        "slow": 7
+      },
+      {
+        "day": "2026-12-30",
+        "dev": 3,
+        "production": 1193,
+        "slow": 33
+      },
+      {
+        "day": "2026-12-31",
+        "dev": 82,
+        "production": 3129,
+        "slow": 8
+      }
+    ],
+    "server_errors": 0
+  },
+  "cpu_percent": {
+    "dev": {
+      "average": 4.0,
+      "peak": 43.7
+    },
+    "production": {
+      "average": 3.4,
+      "peak": 28.5
+    }
+  },
+  "alarms": {
+    "total": 20,
+    "ok": 20
+  },
+  "backups_verified": {
+    "dev": {
+      "nights": 32,
+      "verified": 16,
+      "first": "2026-12-01",
+      "last": "2027-01-01"
+    },
+    "production": {
+      "nights": 22,
+      "verified": 22,
+      "first": "2026-12-11",
+      "last": "2027-01-01"
+    }
+  },
+  "cost_usd": {
+    "period_total": 5.41
+  }
+}
