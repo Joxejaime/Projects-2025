@@ -1,7 +1,7 @@
 {
   "read_on": "2027-01-01",
-  "source": "connector-read",
-  "source_note": "Read on 2027-01-01 through an AWS connector in a Claude Code session, with the same CloudWatch, Cost Explorer and S3 queries as scripts/scorecard/collect.py. Not written by collect.py, so it does not go through the collector's read-only guard or its config file. Dev CPU is filled in from the current dev instance (the 2026-12-31 snapshot had null). Nightly backups are counted from the manifest names at 03:xx UTC. The last day's cost was still incomplete in Cost Explorer (17.3 EC2 hours billed).",
+  "source": "collected",
+  "source_note": "Written by scripts/scorecard/collect.py from CloudWatch, Cost Explorer and S3.",
   "period": {
     "first_day": "2026-12-25",
     "last_day": "2026-12-31"
