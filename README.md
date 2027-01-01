@@ -62,7 +62,7 @@ FutIn has two environments:
   build uses it.
 
 The Android app is in the Google Play closed test with 12 testers (since 2026-12-11). The iPhone app is on
-TestFlight, and Apple has not approved it yet. Testers use both apps (my statement on 2027-01-01). No store has published the app (2026-12-31). The source code is private. The architecture, the decisions and the evidence are public.
+TestFlight, and Apple has not approved it yet. Version 0.9.4 is in both stores' tests, Google Play's closed test and TestFlight, and testers use both apps (my statement on 2027-01-01). No store has published the app. The source code is private. The architecture, the decisions and the evidence are public.
 
 <!-- scorecard:summary -->
 | AWS, 2026-12-25 to 2026-12-31 (read 2027-01-01) | |

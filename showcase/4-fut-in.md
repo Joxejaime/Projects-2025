@@ -14,7 +14,7 @@ features are described at the [end of the page](#the-product-behind-it).
 It is **live and running** on an AWS EC2 instance that I created and configured myself, with Terraform adapted from
 component 02, and every push to `dev` is deployed to it by GitHub Actions. Test users are using it now (a closed test,
 not a public release). `dev` is the test environment, and `main` is production at https://futin.app (applied on 2026-12-10; it holds the closed test's accounts, copied from dev, and the Google Play
-closed-test build points at it); CI runs on both. The Android app is in Google Play's closed test with 12 testers (since 2026-12-11); the iPhone app is on TestFlight, and Apple has not approved it yet (2026-12-31). Neither store has published the app. The source is in a private repository because the app is headed to the App Store and Google Play; the
+closed-test build points at it); CI runs on both. The Android app is in Google Play's closed test with 12 testers (since 2026-12-11); the iPhone app is on TestFlight, and Apple had not approved it on 2026-12-31. Since 2027-01-01 I can say that version 0.9.4 is in both stores' tests, with testers on both (my statement, not something the data shows). Neither store has published the app. The source is in a private repository because the app is headed to the App Store and Google Play; the
 architecture and the decisions are public here, and the source is available on request for hiring processes.
 
 ![FutIn architecture: clients reach Caddy, the API and PostgreSQL on one EC2 host per environment (dev and production); GitHub Actions pushes to ECR through OIDC and deploys over SSM; nightly backups go to S3; CloudWatch watches both and emails alarms](schematics/4-pickup-football.svg)
@@ -301,7 +301,7 @@ failed task were not exercised, production has no copy of it, and the pipeline d
   figures of the first week (2026-12-07 to 2026-12-13) were taken before pausing, with dev always on.
 - **The app on iPhone, and on more than one Android phone.** Testers use it on iPhone and on Android (my statement on 2027-01-01; the database does not record the platform),
   but the tests are not recorded here, so this stays listed until they are. Version 0.9.1 opens and runs on one real Android phone and is in Google Play's closed test.
-  Version 0.9.4 is available in that test since 2026-12-31, and on iPhone it was uploaded for TestFlight, with no test on a real iPhone recorded here (2026-12-31).
+  Version 0.9.4 is available in that test since 2026-12-31. On iPhone it was uploaded for TestFlight, and on 2027-01-01 I stated that it is in both stores' tests, with testers on both; no test on a real iPhone is recorded here.
   Sign in with Google is switched on for the web in production since 2026-12-12. I have
   signed in with it since that day and it works, but that is my own report: no log or test in the repository records it. Sign in with Apple is tested only against locally signed test tokens, and the paid
   plans have not taken a real store purchase. No real ad has been served either: the AdMob account is approved, but the two apps wait for a public store listing.
