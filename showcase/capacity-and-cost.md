@@ -35,8 +35,10 @@ until then. All of the $31.18 to 2026-12-30 was covered by AWS credits, so nothi
 
 **What pausing dev saves:** at most about $0.29 a day, or about $9 a month. That compares the three days above, when dev never ran, with
 2026-12-12 and 2026-12-13, when both servers did. About $0.25 of it is EC2 compute and the rest is mostly dev's removed health check.
-The disk and the public address are still billed while it is stopped. A week when dev is used would save less
-([0003](decisions/0003-dev-pauses-itself-when-idle.md)).
+The disk and the public address are still billed while it is stopped. A week when dev is used saves less: over
+2026-12-22 to 2026-12-30, with dev running about 10 hours in total, the bill averaged $0.79 a day, so the saving was about $0.19 a day, or about
+$5.80 a month ([read 2027-01-01](evidence/aws-read-2027-01-01.md#what-dev-pausing-saves-measured-over-a-normal-period);
+[0003](decisions/0003-dev-pauses-itself-when-idle.md)).
 
 Not measured: what the switched-off next environment costs while it is on.
 

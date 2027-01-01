@@ -1,6 +1,6 @@
 # 0003. The dev server stops itself when nobody uses it
 
-**Status:** accepted, applied 2026-12-14. The first pause was observed the same day. The most it can save was measured on 2026-12-20.
+**Status:** accepted, applied 2026-12-14. The first pause was observed the same day. The most it can save was measured on 2026-12-20, and a normal stretch on 2027-01-01.
 
 ## Context
 Dev is used in bursts but ran all day. With production added, the last three days ran about $0.98 a day, about $29 a month
@@ -22,7 +22,8 @@ The deploy role gained only `ec2:StartInstances` on that one instance.
 - One wake-up was timed: `/health` answered 200 about 31 s after the pipeline step that starts it. The private link itself
   was not timed.
 - The bill was about $0.69 a day on 2026-12-15 to 2026-12-17 with dev stopped throughout, against about $0.98 with both servers on. So
-  pausing saves at most about $0.29 a day; a week when dev is used would save less.
+  pausing saves at most about $0.29 a day. In an ordinary stretch (2026-12-22 to 2026-12-30, dev running about 10 hours in total) it saved
+  about $0.19 a day, about $5.80 a month ([read 2027-01-01](../evidence/aws-read-2027-01-01.md)).
 
 ## What would change it
 If a normal week shows little saving, or a wake-up delays a deploy badly enough to matter, go back to always on. The cost
