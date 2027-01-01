@@ -79,7 +79,7 @@ enough, and the record says not to move before that:
 | Condition | Where it stands on 2027-01-01 |
 |---|---|
 | The CPU credit alarm fires repeatedly, or the server needs more than a `t3.small` | Not met. The alarm has fired only on new servers, which start with no credits (production's launch day, and the dev rebuilds of 2026-12-21), never from load, and it has not fired since 2026-12-21 (alarm history read 2027-01-01). Production's CPU peaked at 28.5% in the week to 2026-12-31. Both servers are still a `t3.micro` |
-| Real users depend on the app, and losing a day of data or a few minutes of downtime is no longer acceptable | Not met, and this one is a judgement. It is a closed test with 29 accounts (counted 2027-01-01, up from 20 on 2026-12-14); backups are nightly and a deploy costs about 7 s of errors |
+| Real users depend on the app, and losing a day of data or a few minutes of downtime is no longer acceptable | Not met, and this one is a judgement. It is a closed test with 29 accounts, real testers on iPhone and Android (counted 2027-01-01, up from 20 on 2026-12-14); backups are nightly and a deploy costs about 7 s of errors |
 | The app earns enough to cover about $40 to $50 a month of infrastructure | Not met. The paid plan is not on sale |
 
 The migration guide, written on 2026-12-14, adds a planning figure: about 5,000 users, or sooner if CPU credits or memory run short. It

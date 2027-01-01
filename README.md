@@ -58,11 +58,11 @@ FutIn has two environments:
   link wakes it. This is applied: it paused itself once on 2026-12-14, and a deploy woke it in about 31 s. The time
   to wake it from the link is not measured yet.
 - **Production** (`main`) went live at futin.app on 2026-12-10, applied with Terraform. It started with the accounts
-  of the closed test, copied from dev with the counts checked. It had 20 accounts on 2026-12-14 and 29 on 2027-01-01, with 38 match ratings. The Play closed-test
+  of the closed test, copied from dev with the counts checked. It had 20 accounts on 2026-12-14 and 29 on 2027-01-01, with 38 match ratings, from iPhone and Android testers. The Play closed-test
   build uses it.
 
 The Android app is in the Google Play closed test with 12 testers (since 2026-12-11). The iPhone app is on
-TestFlight, and Apple has not approved it yet. No store has published the app (2026-12-31). The source code is private. The architecture, the decisions and the evidence are public.
+TestFlight, and Apple has not approved it yet. Testers use both apps (my statement on 2027-01-01). No store has published the app (2026-12-31). The source code is private. The architecture, the decisions and the evidence are public.
 
 <!-- scorecard:summary -->
 | AWS, 2026-12-25 to 2026-12-31 (read 2027-01-01) | |

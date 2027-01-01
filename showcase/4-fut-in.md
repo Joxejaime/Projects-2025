@@ -127,7 +127,8 @@ nightly 03:15 backups show the rest: 22 accounts on 2026-12-24, 26 on 2026-12-31
 on 2026-12-26 to 16, and ratings from 2 to 38 in the 24 hours to 03:15 on 2027-01-01. That fits the traffic: 2026-12-31 was
 the busiest day so far, with 3,129 requests on production. Dev's database (21 accounts, 7 groups, 11 matches, 83 ratings at its
 last backup, 2027-01-01 04:45 UTC) is not usage: it holds the showroom's demo players and demo data. Every figure in this
-paragraph is a row count from a backup manifest, read on 2027-01-01 ([the read](evidence/aws-read-2027-01-01.md)).
+paragraph is a row count from a backup manifest, read on 2027-01-01 ([the read](evidence/aws-read-2027-01-01.md)). The growth is real use by
+iPhone (TestFlight) and Android testers. The manifests hold row counts and not the platform, so that part is my statement and not something the data shows.
 
 ## The drill on 2026-11-30
 
@@ -298,7 +299,8 @@ failed task were not exercised, production has no copy of it, and the pipeline d
   from the private link has not been timed, and dev stayed stopped from 2026-12-14 to 2026-12-20, so it has not shown how it behaves when used daily. From 2026-12-15 to 2026-12-30 it ran about 29
   of 384 hours, on four days by billed hours ([read 2027-01-01](evidence/aws-read-2027-01-01.md)). The
   figures of the first week (2026-12-07 to 2026-12-13) were taken before pausing, with dev always on.
-- **The app on iPhone, and on more than one Android phone.** Version 0.9.1 opens and runs on one real Android phone and is in Google Play's closed test.
+- **The app on iPhone, and on more than one Android phone.** Testers use it on iPhone and on Android (my statement on 2027-01-01; the database does not record the platform),
+  but the tests are not recorded here, so this stays listed until they are. Version 0.9.1 opens and runs on one real Android phone and is in Google Play's closed test.
   Version 0.9.4 is available in that test since 2026-12-31, and on iPhone it was uploaded for TestFlight, with no test on a real iPhone recorded here (2026-12-31).
   Sign in with Google is switched on for the web in production since 2026-12-12. I have
   signed in with it since that day and it works, but that is my own report: no log or test in the repository records it. Sign in with Apple is tested only against locally signed test tokens, and the paid
