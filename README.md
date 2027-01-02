@@ -213,10 +213,9 @@ I claim nothing that has not run. Each component README has its own table of wha
   experiments. Faults held for 15 and 30 minutes send pages to Alertmanager: in 223 s (errors) and 339 s (latency),
   after one hour of normal traffic. The game-day method is used on FutIn.
   *Ran on:* GitHub Actions; the method on FutIn. On AWS on 2026-12-21, a slow `/checkout` also failed 11.8% of
-  `/catalog` requests. I reproduced this on my machine: the requests never connected, and the service never saw them.
-  They were lost in Docker Desktop's port forwarding, which the test client used, not in the service. The same test on a Linux runner
-  without Docker Desktop lost nothing in 10 runs ([details](projects/07-sre-reliability-lab/README.md#on-aws)). *Not proven yet:* the same result on AWS, with a client that
-  does not use Docker Desktop.
+  `/catalog` requests. Repeated on 2027-01-02 (UTC): from a client inside AWS, 0 of 306 `/catalog` requests failed in three runs, so the service contains the fault.
+  From my machine some requests still never connected, with and without Docker Desktop, so they were lost on the way to AWS ([details](projects/07-sre-reliability-lab/README.md#on-aws)).
+  *Not proven yet:* which part of that path loses them.
 - **[08](projects/08-disaster-recovery-autopilot/README.md) DR autopilot.** 105 tests run against a real PostgreSQL. Three
   recovery drills have committed postmortem drafts. Real alerts from 04's Prometheus started two recoveries. A full server was lost and rebuilt on containers, with its data.
   Its backup ideas run on FutIn as shell scripts, and a lost dev server was rebuilt there with and without Ansible.

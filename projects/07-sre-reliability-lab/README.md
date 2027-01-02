@@ -161,7 +161,7 @@ On 2026-12-21 I ran both experiments from my machine against the demo service on
 | [`/checkout` 400 ms slower](game-days/aws-checkout-latency.md) | **Failed** | 11.8% of `/catalog` requests also failed, after the 5 s client timeout, and 11.3% of checkout requests too |
 
 The second is the useful one. On localhost the same experiment holds, so the blast radius is not contained on a real network. The
-cause was found later, and it is the test client's network path, not the service (below). Every failed request stopped at the client's 5 s timeout, and the fault was never set on `/catalog`, so
+cause is the network path of the test client, not the service: on 2027-01-02 the same test held from a client inside AWS ([below](#repeated-on-aws-on-2027-01-02)). Every failed request stopped at the client's 5 s timeout, and the fault was never set on `/catalog`, so
 these were requests that got no answer, not errors from the service.
 
 **Ruled out on 2026-12-21, without AWS.** My first guess was the service's small connection queue: Python's
@@ -213,12 +213,33 @@ The failures need both a real round trip and Docker Desktop's port forwarding. T
 keeps more connections open at the same time. The AWS run had the same pattern: both routes failed at almost the same
 rate (11.3% and 11.8%), only during the fault, and every failure stopped at the 5 s timeout.
 
-So the fault stays inside the service. The failures came from the network path of the test client.
+So, on my machine, the fault stays inside the service, and the failures came from the network path of the test client.
 The runner's report now says this by itself when the failed requests never connected and the service did not count them.
 
-*What this does not prove:* I did not run the experiment on AWS again. The Linux runner had no real network between client and server, only the added delay. The AWS run's own failure kinds and service count
-were not recorded, because the runner did not record them then. To confirm it, run the runner on AWS from a client that
-is not behind Docker Desktop, for example a Linux host or the server itself.
+The Linux runner had no real network between client and server, only the added delay, so I repeated the test on AWS.
+
+#### Repeated on AWS on 2027-01-02
+
+One demo service on a `t3.small` in `us-east-2`, and three clients that took turns, between 03:24 and 03:37 UTC. All of them saw the same
+answer times before the fault (216 to 225 ms, median).
+
+| Client | Runs | Stopped before the fault | Runs with the fault | `/catalog` failed | Verdict |
+|---|---|---|---|---|---|
+| A second server in AWS, 90 ms of added delay | 3 | 0 | 3 | **0 of 306** | [Held, 3 of 3](game-days/aws-checkout-latency-from-aws.md) |
+| My machine, Linux (WSL), no Docker Desktop | 5 | 4 | 1 | 3 of 102 | [Failed](game-days/aws-checkout-latency-from-home.md) |
+| My machine, through Docker Desktop | 3 | 1 | 2 | 6 of 204 | Failed, 2 of 2 |
+
+**The service keeps `/catalog` healthy while `/checkout` is slow.** From inside AWS nothing failed, and the service counted every `/catalog` request that the client sent (102 of 102 in each run).
+
+**My explanation from 2026-12-21 was incomplete.** I blamed Docker Desktop's port forwarding. It does lose connections in the local test above, but from my
+machine requests to AWS are also lost without it. Every failure during the fault was a `connect timeout`, and the service did not count those requests. Five runs
+stopped at the steady-state check, because more than 1% of requests were slow or failed before any fault was on. So the loss is between my machine and AWS, and it does not need the fault.
+
+*What this does not prove:* which part of that path loses the connections (my router, the internet provider or something after them). A light ping test at
+the time lost 0 of 250 packets to my router and 0 of 250 to a public address, so it is not a general packet loss. The client inside AWS had a fixed added delay, not a
+real long-distance network. Cost: under $0.05 by list prices, for two servers for less than 20 minutes. Both are deleted.
+
+The commands of the local reproduction:
 
 ```sh
 # Docker Desktop, from this folder
@@ -230,8 +251,8 @@ docker run --rm --cap-add NET_ADMIN -v "$PWD:/src:ro" -w /src python:3.13-slim s
 ```
 
 ## Limitations and next steps
-One service, two fault types, single runs on one machine, and no real traffic mix in the experiments. The `/catalog` failures on AWS
-were reproduced on my machine and traced to Docker Desktop's port forwarding, but not confirmed on AWS (see [On AWS](#on-aws)). Next: a downstream-dependency timeout scenario, a saturation scenario,
+One service, two fault types, single runs on one machine, and no real traffic mix in the experiments. The `/catalog` failures of the
+first AWS run came from the path between my machine and AWS, not from the service; the exact part of that path is not known (see [On AWS](#on-aws)). Next: a downstream-dependency timeout scenario, a saturation scenario,
 and a real postmortem once there is a real incident (`postmortems/` deliberately contains only a template: it would
 be dishonest to invent incidents).
 

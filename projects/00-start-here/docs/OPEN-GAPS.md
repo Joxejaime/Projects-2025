@@ -1,6 +1,6 @@
 # Open gaps, and what would close each one
 
-Written on 2026-12-27, updated on 2026-12-28. The [main README](../../../README.md#what-is-proven-and-what-is-not) says what is proven. This page
+Written on 2026-12-27, updated on 2027-01-02 (UTC). The [main README](../../../README.md#what-is-proven-and-what-is-not) says what is proven. This page
 says what is not, what would prove it, and what it waits for. A gap leaves this page only when the test has run and its
 result is in the project's own table.
 
@@ -10,7 +10,6 @@ result is in the project's own table.
 |---|---|---|
 | FutIn: how fast the one-minute `app-down` alarm detects an outage, and whether its email arrives ([decision 0004](../../../showcase/decisions/0004-in-region-probe-for-app-down.md)) | Stop the production API on purpose, as on 2026-11-30 (8 min 6 s with the old probe), and record each time in UTC | A quiet time: production is down for some minutes, during the Google Play closed test. On hold |
 | 01: the GitLab port's publish-and-sign job | Run the pipeline on the GitLab project's default branch. The job signs the image, then verifies its own signature | An update of the GitLab copy, which does not follow GitHub by itself |
-| 07: `/catalog` stays healthy on AWS while `/checkout` is slow | Repeat the AWS run with a test client that does not use Docker Desktop | A small AWS cost |
 
 ## Needs more work or money
 
