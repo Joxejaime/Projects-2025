@@ -5,7 +5,7 @@ JSON snapshot instead of being edited by hand.
 
 | File | What it does | Status |
 |---|---|---|
-| `snapshots/YYYY-MM-DD.json` | The numbers, and the date they were read from AWS | 2026-12-20, 2026-12-31 and 2027-01-01 were collected. 2026-12-31 has no dev CPU ([why](../../showcase/evidence/aws-read-2027-01-01.md#why-the-2026-12-31-snapshot-had-no-dev-cpu)). 2026-12-14 was copied by hand from the FutIn page; its daily request counts matched a later direct read |
+| `snapshots/YYYY-MM-DD.json` | The numbers, and the date they were read from AWS | 2026-12-20, 2026-12-31, 2027-01-01 and 2027-01-02 were collected. 2026-12-31 has no dev CPU ([why](../../showcase/evidence/aws-read-2027-01-01.md#why-the-2026-12-31-snapshot-had-no-dev-cpu)). 2026-12-14 was copied by hand from the FutIn page; its daily request counts matched a later direct read |
 | `render.py` | Rewrites the tables, and checks figures repeated in sentences | Tested; runs in CI |
 | `collect.py` | Reads CloudWatch, Cost Explorer and S3 and writes a new snapshot | First run on 2026-12-20, through a read-only role. Tested offline on made-up responses |
 

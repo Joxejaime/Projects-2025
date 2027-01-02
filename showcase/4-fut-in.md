@@ -34,10 +34,10 @@ architecture and the decisions are public here, and the source is available on r
   UTC), `cpu-credits-low` for 55 minutes (a new server starts with no CPU credits and had not earned 10 yet) and `backup-missing` for 3 hours,
   until verified backups started arriving in S3.
 - **Made it observable.** Two written SLOs, an uptime probe, request counts reported every minute and CloudWatch alarms (20 across dev and production, all OK when I read AWS on
-  2026-12-14, 2026-12-20, 2026-12-21, 2026-12-31 and 2027-01-01, twelve of them error-budget burn alarms). Alarm emails go to several addresses.
+  2026-12-14, 2026-12-20, 2026-12-21, 2026-12-31, 2027-01-01 and 2027-01-02, twelve of them error-budget burn alarms). Alarm emails go to several addresses.
 - **Made data loss detectable.** Each nightly backup is restored into a scratch database and checked against a SHA-256 and
-  exact row counts before it is uploaded: on 2027-01-01, 22 of 22 nights were verified on production (2026-12-11 to 2027-01-01), and 16 of 32 on dev
-  (2026-12-01 to 2027-01-01; it was switched off on the other 16 nights). Backups are kept 30 days.
+  exact row counts before it is uploaded: on 2027-01-02, 23 of 23 nights were verified on production (2026-12-11 to 2027-01-02), and 16 of 32 on dev
+  (2026-12-02 to 2027-01-02; it was switched off on the other 16 nights). Backups are kept 30 days.
 - **Tested failure on the real server.** On 2026-11-30 I stopped the API on purpose: the alarm fired after 8 min 6 s and the
   site was back about 5 s after the restart. A read-only load test sent about 113,000 requests with 0 errors.
 - **Made dev pause itself when idle (applied 2026-12-14, first pause observed the same day).** After 120 minutes without app requests the dev
@@ -62,17 +62,17 @@ all week; production has run since 2026-12-10 20:19 UTC, so it has 4 of the 7 da
 production on 2026-12-11.
 
 <!-- scorecard:summary -->
-| AWS, 2026-12-25 to 2026-12-31 (read 2027-01-01) | |
+| AWS, 2026-12-26 to 2027-01-01 (read 2027-01-02) | |
 |---|---|
-| Requests | 5,175 (dev 86, production 5,089) |
+| Requests | 6,572 (dev 87, production 6,485) |
 | Server errors (5xx) | 0 |
-| Under 250 ms | 99.0% (the target is 95%) |
+| Under 250 ms | 99.2% (the target is 95%) |
 | Host CPU, dev | 4.0% average, 43.7% peak |
 | Host CPU, production | 3.4% average, 28.5% peak |
-| Alarms in `OK` | 20 of 20 on 2027-01-01 |
-| Nightly backups in S3, dev | 16 of 32 verified (2026-12-01 to 2027-01-01) |
-| Nightly backups in S3, production | 22 of 22 verified (2026-12-11 to 2027-01-01) |
-| AWS usage for the period | $5.41 (the last day can still grow) |
+| Alarms in `OK` | 20 of 20 on 2027-01-02 |
+| Nightly backups in S3, dev | 16 of 32 verified (2026-12-02 to 2027-01-02) |
+| Nightly backups in S3, production | 23 of 23 verified (2026-12-11 to 2027-01-02) |
+| AWS usage for the period | $5.54 (the last day can still grow) |
 <!-- /scorecard:summary -->
 
 This table and the usage table below show the newest week. They are generated from a [dated snapshot](../scripts/scorecard/README.md), and
@@ -108,20 +108,20 @@ Usage per day in the newest week, counted from the API's own request metric (dev
 <!-- scorecard:usage -->
 | Day (UTC) | Dev requests | Production requests | Slower than 250 ms |
 |---|---|---|---|
-| 2026-12-25 | no data | 35 | 0 |
 | 2026-12-26 | 1 | 271 | 2 |
 | 2026-12-27 | no data | 92 | 0 |
 | 2026-12-28 | no data | 16 | 0 |
 | 2026-12-29 | no data | 353 | 7 |
 | 2026-12-30 | 3 | 1,193 | 33 |
 | 2026-12-31 | 82 | 3,129 | 8 |
+| 2027-01-01 | 1 | 1,431 | 3 |
 <!-- /scorecard:usage -->
 
 The daily counts for 2026-12-07 to 2026-12-13, and what they can and cannot say about the two SLOs, are in the
 [SLO report](../projects/07-sre-reliability-lab/reports/futin-slo-2026-12-07_13.md).
 
 Production's database, counted in the verified backup taken at 2027-01-01 03:49 UTC (demo mode is refused there, so these
-are real accounts): 29 accounts, 17 groups, 18 matches, 40 sign-ups, 27 guest places and 38 ratings. It started with the 9
+are real accounts): 29 accounts, 17 groups, 18 matches, 40 sign-ups, 27 guest places and 38 ratings. The backup of 2027-01-02 06:54 UTC has the same counts. It started with the 9
 accounts and 7 matches copied from dev on 2026-12-11, had 18 accounts a day later and 20 from the evening of 2026-12-12. The
 nightly 03:15 backups show the rest: 22 accounts on 2026-12-24, 26 on 2026-12-31 and 28 on 2027-01-01, with groups going from 8
 on 2026-12-26 to 16, and ratings from 2 to 38 in the 24 hours to 03:15 on 2027-01-01. That fits the traffic: 2026-12-31 was
@@ -278,7 +278,7 @@ failed task were not exercised, production has no copy of it, and the pipeline d
 ## Not yet proven
 
 - **Request-level numbers at real scale.** The two environments together served 4,584 requests in the week to 2026-12-13,
-  1,109 in the week to 2026-12-19, 1,965 in the week to 2026-12-30 and 5,175 in the week to 2026-12-31, with 0 server errors in all of them. That is still too little to judge the SLOs or the burn-rate alarms.
+  1,109 in the week to 2026-12-19, 1,965 in the week to 2026-12-30, 5,175 in the week to 2026-12-31 and 6,572 in the week to 2027-01-01 (the last three weeks overlap), with 0 server errors in all of them. That is still too little to judge the SLOs or the burn-rate alarms.
 - **A real outage.** The `app-down` alarm exists since 2026-11-28. It fired in the drill above and on production's own bring-up
   on 2026-12-10 (before anyone used it), never for an outage that affected users. It is
   built on an in-region probe because the Route 53 health check's alarm would have to live in us-east-1, which my
@@ -292,7 +292,7 @@ failed task were not exercised, production has no copy of it, and the pipeline d
   data, copied from `dev` that day (9 accounts, 5 groups, 7 matches; the count of every table was compared, then a
   verified backup). The app is not publicly released: production's web shows the home page, the legal pages and
   "open in FutIn" links, with the web app unlisted and for internal testing only, and the Google Play closed-test build points at it. Its usage is small
-  and measured above (5,089 production requests in the week to 2026-12-31, and 29 accounts and 40 sign-ups on 2027-01-01); I have not measured it under a larger group.
+  and measured above (6,485 production requests in the week to 2027-01-01, and 29 accounts and 40 sign-ups on 2027-01-02); I have not measured it under a larger group.
 - **The next environment under load.** It was rehearsed once on dev with demo settings; HTTPS, sign-in, autoscaling,
   recovery from a failed task and a production copy are untested.
 - **Dev pausing itself, beyond one pause.** It is applied, paused and was woken once on 2026-12-14 (see above); the wake-up

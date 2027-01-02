@@ -36,7 +36,7 @@ As listed on AWS's pricing pages in December 2026, to confirm when the work star
 - X-Ray: the first 100,000 traces recorded each month are free, then $5.00 per million.
 - CloudWatch Logs: $0.50 per GB ingested and $0.03 per GB stored each month.
 
-FutIn served 5,175 requests in the week to 2026-12-31 across both environments (4,584 in the week to 2026-12-13). At that volume both stay inside the
+FutIn served 6,572 requests in the week to 2027-01-01 across both environments (4,584 in the week to 2026-12-13). At that volume both stay inside the
 free tier or cost cents. The 10% sampling is there for when traffic grows, not for today.
 
 ## What this plan does not cover

@@ -11,5 +11,5 @@ flowchart LR
   web --> caddy
   gha[GitHub Actions<br/>dev on push, prod from main] -- OIDC, no stored keys --> ecr[ECR] --> api
   gha -- SSM Run Command --> caddy
-  db -- nightly pg_dump --> s3[(S3 backups<br/>production: 22 of 22 nights verified)]
-  aws -. every minute .-> cw[CloudWatch<br/>20 of 20 alarms OK on 2027-01-01<br/>5,175 requests, 0 server errors, week to 2026-12-31] --> mail[Alarm email]
+  db -- nightly pg_dump --> s3[(S3 backups<br/>production: 23 of 23 nights verified)]
+  aws -. every minute .-> cw[CloudWatch<br/>20 of 20 alarms OK on 2027-01-02<br/>6,572 requests, 0 server errors, week to 2027-01-01] --> mail[Alarm email]

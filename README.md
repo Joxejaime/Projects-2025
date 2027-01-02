@@ -11,9 +11,9 @@ I live in Managua, Nicaragua. I am available for **remote roles across Latin Ame
 
 | | |
 |---|---|
-| **A live product** | I co-founded [FutIn](showcase/4-fut-in.md). It runs on AWS. Terraform builds it, and GitHub Actions deploys it with no stored keys and no SSH. In the week to 2026-12-31: 5,175 requests, 0 server errors, 99.0% under 250 ms |
+| **A live product** | I co-founded [FutIn](showcase/4-fut-in.md). It runs on AWS. Terraform builds it, and GitHub Actions deploys it with no stored keys and no SSH. In the week to 2027-01-01: 6,572 requests, 0 server errors, 99.2% under 250 ms |
 | **Failures, practised** | I stopped its API on purpose. The alarm started after 8 min 6 s. The site was back about 5 s after the restart ([drill](showcase/4-fut-in.md#the-drill-on-2026-11-30)) |
-| **Backups that restore** | Each night, the system restores the backup and checks it before the upload. Result on 2027-01-01: 22 of 22 on production, and 16 of 32 on dev, which was switched off on the other 16 nights ([how](projects/08-disaster-recovery-autopilot/README.md)) |
+| **Backups that restore** | Each night, the system restores the backup and checks it before the upload. Result on 2027-01-02: 23 of 23 on production, and 16 of 32 on dev, which was switched off on the other 16 nights ([how](projects/08-disaster-recovery-autopilot/README.md)) |
 | **Eight tested components** | Delivery, AWS, Kubernetes, observability, AI gateway, developer platform, SRE and disaster recovery. Each component has its own pipeline |
 
 | Time you have | Read this |
@@ -58,24 +58,24 @@ FutIn has two environments:
   link wakes it. This is applied: it paused itself once on 2026-12-14, and a deploy woke it in about 31 s. The time
   to wake it from the link is not measured yet.
 - **Production** (`main`) went live at futin.app on 2026-12-10, applied with Terraform. It started with the accounts
-  of the closed test, copied from dev with the counts checked. It had 20 accounts on 2026-12-14 and 29 on 2027-01-01, with 38 match ratings, from iPhone and Android testers. The Play closed-test
+  of the closed test, copied from dev with the counts checked. It had 20 accounts on 2026-12-14 and 29 on 2027-01-02, with 38 match ratings, from iPhone and Android testers. The Play closed-test
   build uses it.
 
 The Android app is in the Google Play closed test with 12 testers (since 2026-12-11). The iPhone app is on
 TestFlight: the first build there is 0.9.1, built on 2026-12-30 and uploaded after that. Version 0.9.4 is in both tests. On iPhone it passed Apple's beta review on 2027-01-01 and is open to external testers (App Store Connect). Testers use both apps (my statement on 2027-01-01), and TestFlight showed 116 sessions for version 0.9.2 that day. Apple has not approved it for the App Store, and no store has published the app. The source code is private. The architecture, the decisions and the evidence are public.
 
 <!-- scorecard:summary -->
-| AWS, 2026-12-25 to 2026-12-31 (read 2027-01-01) | |
+| AWS, 2026-12-26 to 2027-01-01 (read 2027-01-02) | |
 |---|---|
-| Requests | 5,175 (dev 86, production 5,089) |
+| Requests | 6,572 (dev 87, production 6,485) |
 | Server errors (5xx) | 0 |
-| Under 250 ms | 99.0% (the target is 95%) |
+| Under 250 ms | 99.2% (the target is 95%) |
 | Host CPU, dev | 4.0% average, 43.7% peak |
 | Host CPU, production | 3.4% average, 28.5% peak |
-| Alarms in `OK` | 20 of 20 on 2027-01-01 |
-| Nightly backups in S3, dev | 16 of 32 verified (2026-12-01 to 2027-01-01) |
-| Nightly backups in S3, production | 22 of 22 verified (2026-12-11 to 2027-01-01) |
-| AWS usage for the period | $5.41 (the last day can still grow) |
+| Alarms in `OK` | 20 of 20 on 2027-01-02 |
+| Nightly backups in S3, dev | 16 of 32 verified (2026-12-02 to 2027-01-02) |
+| Nightly backups in S3, production | 23 of 23 verified (2026-12-11 to 2027-01-02) |
+| AWS usage for the period | $5.54 (the last day can still grow) |
 <!-- /scorecard:summary -->
 
 <sub>A script makes this table from a [dated snapshot](scripts/scorecard/README.md). CI fails when the two are different.</sub>
@@ -91,7 +91,7 @@ TestFlight: the first build there is 0.9.1, built on 2026-12-30 and uploaded aft
 | Tests | 386 API and 241 mobile. CI passed on 2027-01-02, on the pull request that released the newest server version |
 | Pen test, 2026-12-08 (production stack on a development PC, not AWS) | 119 of 119 attacks blocked (sign-in, access between groups, injection, uploads, races, exposure), 0 server errors |
 
-**Not proven yet:** request numbers at real scale (5,175 requests in a week across both environments), an alarm for an
+**Not proven yet:** request numbers at real scale (6,572 requests in a week across both environments), an alarm for an
 outage that affected users, the detection time of the faster outage alarm (live in production since 2026-12-21, not measured), production with a larger group of users, and a recorded test of the app on a named iPhone model and on more than one Android phone.
 
 → [The full FutIn page: my DevOps work, all the evidence, the cost decision, what CI and the first deploy found, and what is not proven](showcase/4-fut-in.md)
