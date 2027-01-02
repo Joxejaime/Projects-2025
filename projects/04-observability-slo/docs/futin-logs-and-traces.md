@@ -1,7 +1,7 @@
 # Plan: logs and traces in FutIn
 
-**Status: a plan, not run.** Written on 2026-12-20. The logs-to-trace drill in this project runs in CI only. FutIn
-uses the SLO method from here, in CloudWatch, but not the logs and traces.
+**Status: set up on dev on 2026-12-31, not finished.** Written as a plan on 2026-12-20. On dev, 13 of 13 traces of ordinary
+requests were found in the logs by their id. The drill with a failed request has not run, and production has neither.
 
 ## What changes, and what does not
 
