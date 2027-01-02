@@ -34,10 +34,10 @@ architecture and the decisions are public here, and the source is available on r
   UTC), `cpu-credits-low` for 55 minutes (a new server starts with no CPU credits and had not earned 10 yet) and `backup-missing` for 3 hours,
   until verified backups started arriving in S3.
 - **Made it observable.** Two written SLOs, an uptime probe, request counts reported every minute and CloudWatch alarms (20 across dev and production, all OK when I read AWS on
-  2026-12-14, 2026-12-20, 2026-12-21, 2026-12-31 and 2027-01-01, twelve of them error-budget burn alarms). Alarm emails go to several addresses.
+  2026-12-14, 2026-12-20, 2026-12-21, 2026-12-31, 2027-01-01 and 2027-01-02, twelve of them error-budget burn alarms). Alarm emails go to several addresses.
 - **Made data loss detectable.** Each nightly backup is restored into a scratch database and checked against a SHA-256 and
-  exact row counts before it is uploaded: on 2027-01-01, 22 of 22 nights were verified on production (2026-12-11 to 2027-01-01), and 16 of 32 on dev
-  (2026-12-01 to 2027-01-01; it was switched off on the other 16 nights). Backups are kept 30 days.
+  exact row counts before it is uploaded: on 2027-01-02, 23 of 23 nights were verified on production (2026-12-11 to 2027-01-02), and 16 of 32 on dev
+  (2026-12-02 to 2027-01-02; it was switched off on the other 16 nights). Backups are kept 30 days.
 - **Tested failure on the real server.** On 2026-11-30 I stopped the API on purpose: the alarm fired after 8 min 6 s and the
   site was back about 5 s after the restart. A read-only load test sent about 113,000 requests with 0 errors.
 - **Made dev pause itself when idle (applied 2026-12-14, first pause observed the same day).** After 120 minutes without app requests the dev
@@ -62,17 +62,17 @@ all week; production has run since 2026-12-10 20:19 UTC, so it has 4 of the 7 da
 production on 2026-12-11.
 
 <!-- scorecard:summary -->
-| AWS, 2026-12-25 to 2026-12-31 (read 2027-01-01) | |
+| AWS, 2026-12-26 to 2027-01-01 (read 2027-01-02) | |
 |---|---|
-| Requests | 5,175 (dev 86, production 5,089) |
+| Requests | 6,572 (dev 87, production 6,485) |
 | Server errors (5xx) | 0 |
-| Under 250 ms | 99.0% (the target is 95%) |
+| Under 250 ms | 99.2% (the target is 95%) |
 | Host CPU, dev | 4.0% average, 43.7% peak |
 | Host CPU, production | 3.4% average, 28.5% peak |
-| Alarms in `OK` | 20 of 20 on 2027-01-01 |
-| Nightly backups in S3, dev | 16 of 32 verified (2026-12-01 to 2027-01-01) |
-| Nightly backups in S3, production | 22 of 22 verified (2026-12-11 to 2027-01-01) |
-| AWS usage for the period | $5.41 (the last day can still grow) |
+| Alarms in `OK` | 20 of 20 on 2027-01-02 |
+| Nightly backups in S3, dev | 16 of 32 verified (2026-12-02 to 2027-01-02) |
+| Nightly backups in S3, production | 23 of 23 verified (2026-12-11 to 2027-01-02) |
+| AWS usage for the period | $5.54 (the last day can still grow) |
 <!-- /scorecard:summary -->
 
 This table and the usage table below show the newest week. They are generated from a [dated snapshot](../scripts/scorecard/README.md), and
@@ -108,20 +108,20 @@ Usage per day in the newest week, counted from the API's own request metric (dev
 <!-- scorecard:usage -->
 | Day (UTC) | Dev requests | Production requests | Slower than 250 ms |
 |---|---|---|---|
-| 2026-12-25 | no data | 35 | 0 |
 | 2026-12-26 | 1 | 271 | 2 |
 | 2026-12-27 | no data | 92 | 0 |
 | 2026-12-28 | no data | 16 | 0 |
 | 2026-12-29 | no data | 353 | 7 |
 | 2026-12-30 | 3 | 1,193 | 33 |
 | 2026-12-31 | 82 | 3,129 | 8 |
+| 2027-01-01 | 1 | 1,431 | 3 |
 <!-- /scorecard:usage -->
 
 The daily counts for 2026-12-07 to 2026-12-13, and what they can and cannot say about the two SLOs, are in the
 [SLO report](../projects/07-sre-reliability-lab/reports/futin-slo-2026-12-07_13.md).
 
 Production's database, counted in the verified backup taken at 2027-01-01 03:49 UTC (demo mode is refused there, so these
-are real accounts): 29 accounts, 17 groups, 18 matches, 40 sign-ups, 27 guest places and 38 ratings. It started with the 9
+are real accounts): 29 accounts, 17 groups, 18 matches, 40 sign-ups, 27 guest places and 38 ratings. The backup of 2027-01-02 06:54 UTC has the same counts. It started with the 9
 accounts and 7 matches copied from dev on 2026-12-11, had 18 accounts a day later and 20 from the evening of 2026-12-12. The
 nightly 03:15 backups show the rest: 22 accounts on 2026-12-24, 26 on 2026-12-31 and 28 on 2027-01-01, with groups going from 8
 on 2026-12-26 to 16, and ratings from 2 to 38 in the 24 hours to 03:15 on 2027-01-01. That fits the traffic: 2026-12-31 was
@@ -278,7 +278,7 @@ failed task were not exercised, production has no copy of it, and the pipeline d
 ## Not yet proven
 
 - **Request-level numbers at real scale.** The two environments together served 4,584 requests in the week to 2026-12-13,
-  1,109 in the week to 2026-12-19, 1,965 in the week to 2026-12-30 and 5,175 in the week to 2026-12-31, with 0 server errors in all of them. That is still too little to judge the SLOs or the burn-rate alarms.
+  1,109 in the week to 2026-12-19, 1,965 in the week to 2026-12-30, 5,175 in the week to 2026-12-31 and 6,572 in the week to 2027-01-01 (the last three weeks overlap), with 0 server errors in all of them. That is still too little to judge the SLOs or the burn-rate alarms.
 - **A real outage.** The `app-down` alarm exists since 2026-11-28. It fired in the drill above and on production's own bring-up
   on 2026-12-10 (before anyone used it), never for an outage that affected users. It is
   built on an in-region probe because the Route 53 health check's alarm would have to live in us-east-1, which my
@@ -291,8 +291,8 @@ failed task were not exercised, production has no copy of it, and the pipeline d
 - **Production under real users.** Production has deployed from `main` since 2026-12-10 and holds the closed test's
   data, copied from `dev` that day (9 accounts, 5 groups, 7 matches; the count of every table was compared, then a
   verified backup). The app is not publicly released: production's web shows the home page, the legal pages and
-  "open in FutIn" links, with the web app unlisted, and the Google Play closed-test build points at it. Its usage is small
-  and measured above (5,089 production requests in the week to 2026-12-31, and 29 accounts and 40 sign-ups on 2027-01-01); I have not measured it under a larger group.
+  "open in FutIn" links, with the web app unlisted and for internal testing only, and the Google Play closed-test build points at it. Its usage is small
+  and measured above (6,485 production requests in the week to 2027-01-01, and 29 accounts and 40 sign-ups on 2027-01-02); I have not measured it under a larger group.
 - **The next environment under load.** It was rehearsed once on dev with demo settings; HTTPS, sign-in, autoscaling,
   recovery from a failed task and a production copy are untested.
 - **Dev pausing itself, beyond one pause.** It is applied, paused and was woken once on 2026-12-14 (see above); the wake-up
@@ -303,7 +303,7 @@ failed task were not exercised, production has no copy of it, and the pipeline d
   but the tests are not recorded here, so this stays listed until they are. Version 0.9.1 opens and runs on one real Android phone and is in Google Play's closed test.
   Version 0.9.4 is available in that test since 2026-12-31. On iPhone it passed Apple's beta review on 2027-01-01 and is open to external TestFlight testers.
   The app runs on iPhone: that is my statement, and TestFlight showed 116 sessions for 0.9.2 on 2027-01-01. One display fault is known: the time and date of a match were cut off.
-  It is fixed on dev and not yet in an iPhone build. No iPhone model or iOS version is recorded. The first TestFlight build is 0.9.1, built on 2026-12-30 (05:17 UTC);
+  It is fixed in the code released on 2027-01-02 and not yet in an iPhone build. No iPhone model or iOS version is recorded. The first TestFlight build is 0.9.1, built on 2026-12-30 (05:17 UTC);
   0.9.4 was built on 2026-12-31 (21:30 UTC). Both were uploaded after that, and the exact upload times are not recorded.
   Sign in with Google is switched on for the web in production since 2026-12-12. I have
   signed in with it since that day and it works, but that is my own report: no log or test in the repository records it. Sign in with Apple is tested only against locally signed test tokens, and the paid
@@ -311,8 +311,8 @@ failed task were not exercised, production has no copy of it, and the pipeline d
 
 ## What CI and the pipeline have proven
 
-- **CI**, green on 2026-12-31 on the pull requests that released version 0.9.4: API lint, typecheck and
-  373 tests (commit 2e42f0c); mobile typecheck, lint and 236 tests (commit 9e36f58); hadolint; gitleaks; the Trivy image gate; a production-stack smoke
+- **CI**, green on 2027-01-02 on the pull request that released the newest server version: API lint, typecheck and
+  386 tests, and mobile typecheck, lint and 241 tests (commit f449d02); hadolint; gitleaks; the Trivy image gate; a production-stack smoke
   test; a database-encryption check; and backup drills that refuse a damaged backup and broken live data.
 - **Infrastructure workflow**, green on 2026-12-14: `terraform fmt`, a wiring check, `validate` for the bootstrap, dev and
   prod environments, TFLint, and Checkov with 0 failed checks (594 passed, 87 skipped, each skip with a written reason).
@@ -338,7 +338,7 @@ failed task were not exercised, production has no copy of it, and the pipeline d
 | Data safety (from [08](../projects/08-disaster-recovery-autopilot/README.md)) | Database accepts encrypted connections only; each nightly backup is restored into a scratch database and checked when it is taken, and carries a SHA-256 and exact row counts; a backup of live data that fails its integrity checks is refused; `restore.sh` runs the drill before replacing anything |
 | Reliability practice (from [07](../projects/07-sre-reliability-lab/README.md)) | Game days with hypotheses and measured results: crashes, a memory leak and spoofed addresses, then damaged backups and broken live data (both on a development PC), the outage and load drill on the AWS server (2026-11-30), and four rebuilds of a lost dev server on AWS (2026-12-21), with and without the Ansible runbook ([the drills](../projects/02-aws-terraform-platform/docs/futin-drill-2026-12-21.md)). Runbooks per alarm, written recovery targets and a postmortem template |
 | Application security | Rotating refresh tokens with reuse detection, login lockout per email and address (so one attacker cannot lock the owner out) with a cap across addresses, a default rate limit on every API route, row locks so a roster never overfills. A security audit and pen test on 2026-12-08, against the production stack on a development PC (not AWS): four findings fixed (a race that could leave a group with two owners, the lockout, the missing default limit, vulnerable packages), two accepted with reasons; afterwards 119 of 119 attacks blocked (sign-in, access between groups, injection, uploads, races, exposure), 0 server errors |
-| Release readiness | Production was applied on 2026-12-10 (about $14–15 a month): a second server like dev, demo mode refused, and a real domain (futin.app), sender, moderators and alert email required before it starts. The app is named FutIn (store id `com.futin.app`); the store checklist, listing texts and privacy answers are ready. A signed Android build is in Google Play's closed test with 12 testers (since 2026-12-11; Google has not granted production access yet). Version 0.9.2 reached the production server on 2026-12-30, through a pull request from `dev` to `main` and the CI deploy, and `/health` answered `ok` afterwards. Versions 0.9.3 and 0.9.4 were deployed the same way on 2026-12-31. On the stores, 0.9.4 for Android is in the closed test, and 0.9.4 for iPhone passed Apple's beta review and is open to external TestFlight testers (2027-01-01); Apple has not approved the app for the App Store yet. The app ships on the phone stores only: production's web shows a FutIn home page, the legal pages and "open in FutIn" links, while the dev server keeps the whole web app |
+| Release readiness | Production was applied on 2026-12-10 (about $14–15 a month): a second server like dev, demo mode refused, and a real domain (futin.app), sender, moderators and alert email required before it starts. The app is named FutIn (store id `com.futin.app`); the store checklist, listing texts and privacy answers are ready. A signed Android build is in Google Play's closed test with 12 testers (since 2026-12-11; Google has not granted production access yet). Version 0.9.2 reached the production server on 2026-12-30, through a pull request from `dev` to `main` and the CI deploy, and `/health` answered `ok` afterwards. Versions 0.9.3 and 0.9.4 were deployed the same way on 2026-12-31, and a release with notifications and monthly cards on 2027-01-02 (the smoke test passed at 06:54 UTC). That one changed the server and the web; the store builds are still 0.9.4. On the stores, 0.9.4 for Android is in the closed test, and 0.9.4 for iPhone passed Apple's beta review and is open to external TestFlight testers (2027-01-01); Apple has not approved the app for the App Store yet. The app ships on the phone stores only: production's web shows a FutIn home page, the legal pages and "open in FutIn" links, while the dev server keeps the whole web app, for internal testing only |
 
 ## The cost decision
 
@@ -361,9 +361,10 @@ These are the app's own features, listed for context. The operations work above 
 |---|---|
 | Match guests | Admins fill free places with numbered guests. Guests count toward capacity under the same row locks as sign-ups, play on teams with a neutral strength, and their goals count in the score. They live in their own table, so they never enter ratings, stats or rankings, and nothing changes after kickoff |
 | Reserve list | Since version 0.9.2 (2026-12-30) a full match takes reserves instead of refusing them. When a place frees, the player who has waited longest moves up; if the teams are set, they join the side with fewer players. Covered by tests; I have no record yet of its use in a real match |
-| Reminders and results | Since 2026-12-31 the phone reminds players 24 hours and 2 hours before a match in their groups, unless they declined or are on the reserve list. The reminders are scheduled on the phone, so a change made elsewhere reaches them only when the app is opened again. A Results tab shows past matches, those still to rate, and a report of the last month played that can be shared |
+| Reminders and results | Since 2026-12-31 the phone reminds players 24 hours and 2 hours before a match in their groups, unless they declined or are on the reserve list. The reminders are scheduled on the phone, so a change made elsewhere reaches them only when the app is opened again. A Results tab shows past matches, those still to rate, and a report of the last month played that can be shared. In the code released on 2027-01-02 that tab keeps the last 10 matches and the monthly cards replace the report; phones get this with the next app build |
+| Notifications and monthly cards | Released to the server on 2027-01-02. The server can tell phones about a new match, the last free places, a full match, the player of the match, a finished month and ratings still to give. Each player gets one card per group and month, kept on the account. **Not proven:** no phone shows them yet, because they need a new app build, and the first monthly card comes when January ends |
 | Paid plans | One optional personal plan, FutIn Plus (since 2026-12-06 it replaces the two earlier plans), is built into the API and app but not on sale. A RevenueCat webhook checks a shared secret in constant time, applies each event once by its id, and keeps a cancelled plan until it expires. Plus unlocks unlimited groups, live stats and, since version 0.9.2, no ads; card styles and fixed teams are listed in the app as coming soon, not as included. Tested with test events only. The phone app now has the store purchase flow through the RevenueCat SDK, but it stays off in store builds until the Play subscription and the RevenueCat keys exist, so no real purchase has happened |
-| Ads | One small AdMob banner on Home and the group table, phone only: non-personalised requests, content rating capped at PG, and Google's consent form in the EU and UK. Store builds show nothing until real ad ids are set, and test builds show Google's test ad. The Android and iPhone AdMob apps, with a banner unit each, exist in an approved account but wait for a public store listing, so no real ad has been served. Since version 0.9.2 Plus hides the ads |
+| Ads | One small AdMob banner on Home, the group and Results (Results since the code of 2027-01-02, not yet in an app build), phone only: non-personalised requests, content rating capped at PG, and Google's consent form in the EU and UK. Store builds show nothing until real ad ids are set, and test builds show Google's test ad. The Android and iPhone AdMob apps, with a banner unit each, exist in an approved account but wait for a public store listing, so no real ad has been served. Since version 0.9.2 Plus hides the ads |
 | Fair teams | A pure function splits players by position, then spreads the strongest of each position so both teams end level on average strength. Strength comes from received ratings (this group first, then everywhere, recent matches weighted a little more) nudged by recent results. Measured over 400 simulated groups (not real matches yet): average gap between teams 0.19 points, against 1.27 without it. The randomizer is optional and admins can still change teams by hand |
 | Sign-in with Google and Apple | The API checks the provider's signature, issuer, audience, expiry and nonce, and keeps only the provider's stable id. A provider login links to an existing account only when that account's email was confirmed, so registering someone's address first cannot take the account over. Accounts without a password confirm deletion with the provider |
 | Showroom and language | Since 2026-12-13 the app starts in Spanish for everyone, with a switch to English. On a computer, `dev.futin.app` shows the brand beside a phone running the real app, with post and story sized views for screenshots. A player studio there creates and edits demo players, matches and ratings and can reset the demo; it exists only in demo mode and touches only demo accounts |

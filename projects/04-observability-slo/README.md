@@ -83,4 +83,4 @@ that runs for minutes does not need.
 in `release-tracker` is about 130 lines written for this service, not the OpenTelemetry SDK.
 
 **For FutIn:** [a plan](docs/futin-logs-and-traces.md) to bring the logs and traces there with X-Ray and CloudWatch Logs
-instead of Loki and Tempo. It has not been run.
+instead of Loki and Tempo. It was set up on dev on 2026-12-31. No failed request has been followed there yet, and production has neither.

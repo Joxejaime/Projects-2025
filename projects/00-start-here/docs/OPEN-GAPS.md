@@ -25,4 +25,4 @@ result is in the project's own table.
 
 - A burn-rate alarm that fires on real traffic. FutIn has too little traffic for its twelve alarms to judge.
 - An outage that affects real users, and a recovery from it.
-- Request numbers at scale: FutIn served 5,175 requests in the week to 2026-12-31 (1,109 in the week to 2026-12-19), in both environments together.
+- Request numbers at scale: FutIn served 6,572 requests in the week to 2027-01-01 (1,109 in the week to 2026-12-19), in both environments together.

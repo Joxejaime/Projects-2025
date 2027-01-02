@@ -12,7 +12,7 @@ stated. The derived figures are arithmetic on those inputs, shown so they can be
 | 2026-11-11 to 2026-12-13 (33 days, dev only until 2026-12-10) | $17.30 | about $0.52 |
 | 2026-11-11 to 2026-12-30 (50 days, read 2026-12-31) | $31.18 | about $0.62 |
 | 2026-12-07 to 2026-12-13 (7 days) | $5.04 | about $0.72 |
-| 2026-12-25 to 2026-12-31 (7 days, read 2027-01-01; the last day was still incomplete) | $5.41 | about $0.77 |
+| 2026-12-26 to 2027-01-01 (7 days, read 2027-01-02; the last day can still grow) | $5.54 | about $0.79 |
 | Last three days, dev and production both running | about $0.98 a day | about $29 a month |
 | 2026-12-15 to 2026-12-17, production running and dev stopped (read 2026-12-20) | $2.08 | about $0.69 |
 
@@ -48,12 +48,12 @@ Not measured: what the switched-off next environment costs while it is on.
 | Measure | Value |
 |---|---|
 | Requests, week to 2026-12-13 (dev 2,643, production 1,941) | 4,584, about 655 a day |
-| Requests, week to 2026-12-31 (dev 86, production 5,089) | 5,175, about 739 a day |
+| Requests, week to 2027-01-01 (dev 87, production 6,485) | 6,572, about 939 a day |
 | Busiest day, week to 2026-12-13 (2026-12-11) | 1,261 requests, about 0.015 a second on average |
 | Busiest day so far, both environments (2026-12-31) | 3,211 requests, about 0.037 a second on average |
 | Server errors | 0 in both weeks |
-| Slower than 250 ms | Week to 2026-12-13: 115 of 4,584, so 97.5% under 250 ms. Week to 2026-12-31: 50 of 5,175, so 99.0% under 250 ms. The target is 95% |
-| Host CPU, average / peak | Week to 2026-12-13: dev 3.5% / 29.9%; production 3.4% / 48.0%. Week to 2026-12-31: dev 4.0% / 43.7% (3 days with data); production 3.4% / 28.5% |
+| Slower than 250 ms | Week to 2026-12-13: 115 of 4,584, so 97.5% under 250 ms. Week to 2027-01-01: 53 of 6,572, so 99.2% under 250 ms. The target is 95% |
+| Host CPU, average / peak | Week to 2026-12-13: dev 3.5% / 29.9%; production 3.4% / 48.0%. Week to 2027-01-01: dev 4.0% / 43.7% (only while it was on); production 3.4% / 28.5% |
 | Load test, 2026-11-30 (read-only, two public routes) | about 113,000 requests in 90 s, up to 1,365 a second, 0 errors, p99 25 ms at 12 clients, CPU about 75%, about 7 of 288 CPU credits used |
 
 **What this says, and what it does not.** On cheap reads, the host handled about 37,000 times the busiest day's average

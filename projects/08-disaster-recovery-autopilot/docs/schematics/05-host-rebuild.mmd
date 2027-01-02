@@ -2,7 +2,7 @@
 %% headline: A lost server, rebuilt without a person
 %% takeaway: Terraform makes it, Ansible configures it, the snapshot fills it, and checks decide.
 %% legend: alert=Alert,cloud=Terraform,guard=Configuration,app=Application,data=Data,ok=Proof
-%% caption: playbooks/host-rebuild-dev.yaml. An alert from project 04 starts project 02's Terraform and Ansible, which deploy project 01's image at the digest project 03 promoted, then restore the newest verified snapshot. CI runs the Ansible, restore and verification steps on every change with a container as the server. The Terraform step and the Session Manager connection have not run against real AWS.
+%% caption: playbooks/host-rebuild-dev.yaml. An alert from project 04 starts project 02's Terraform and Ansible, which deploy project 01's image at the digest project 03 promoted, then restore the newest verified snapshot. CI runs the Ansible, restore and verification steps on every change with a container as the server. The steps also ran on real AWS on 2026-12-21, by hand (381 s); drpilot has not driven them there yet.
 flowchart LR
     lost(["Server lost<br/>TargetDown, platform: host"]) --> tf["Terraform (02)<br/>envs/dev-host"]
     tf --> conf["Ansible (02)<br/>baseline, Docker"]
