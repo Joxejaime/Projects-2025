@@ -34,10 +34,9 @@ faults against a live demo service and writes a game-day report.
 monthly budget. The delay is the price of the one-hour window and is worth defending rather than hiding — it
 is what stops a blip from waking someone. Both game-day hypotheses held on localhost. Against a server on AWS (2026-12-21) the latency one failed: a slow `/checkout`
 also failed 11.8% of `/catalog` requests. A code audit fixed two timing bugs in the runner and made the report name each
-failure. With that, the failures were reproduced on my machine: the requests never connected and the service never saw
-them. They were lost in Docker Desktop's port forwarding, which the test client used, not in the service. On a Linux runner
-without Docker Desktop, the same test lost nothing in 10 runs. This is not yet
-confirmed on AWS. The reports also record flaws found
+failure. The failed requests never connected and the service never saw them.
+On 2027-01-02 (UTC) I repeated the test on AWS. From a client inside AWS it held three times, with 0 of 306 `/catalog` requests failed. From my machine some requests
+were still lost, with and without Docker Desktop, so the loss is on the way from my machine to AWS, not in the service. The reports also record flaws found
 in the chaos runner itself, including an untested blast-radius claim and a "recovery time" that was really
 just the window length.
 

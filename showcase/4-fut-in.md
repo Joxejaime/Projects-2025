@@ -299,9 +299,12 @@ failed task were not exercised, production has no copy of it, and the pipeline d
   from the private link has not been timed, and dev stayed stopped from 2026-12-14 to 2026-12-20, so it has not shown how it behaves when used daily. From 2026-12-15 to 2026-12-30 it ran about 29
   of 384 hours, on four days by billed hours ([read 2027-01-01](evidence/aws-read-2027-01-01.md)). The
   figures of the first week (2026-12-07 to 2026-12-13) were taken before pausing, with dev always on.
-- **The app on iPhone, and on more than one Android phone.** Testers use it on iPhone and on Android (my statement on 2027-01-01; the database does not record the platform),
+- **A recorded test of the app on iPhone, and on more than one Android phone.** Testers use it on iPhone and on Android (my statement on 2027-01-01; the database does not record the platform),
   but the tests are not recorded here, so this stays listed until they are. Version 0.9.1 opens and runs on one real Android phone and is in Google Play's closed test.
-  Version 0.9.4 is available in that test since 2026-12-31. On iPhone it passed Apple's beta review and is open to external TestFlight testers (2027-01-01); no test on a real iPhone is recorded here.
+  Version 0.9.4 is available in that test since 2026-12-31. On iPhone it passed Apple's beta review on 2027-01-01 and is open to external TestFlight testers.
+  The app runs on iPhone: that is my statement, and TestFlight showed 116 sessions for 0.9.2 on 2027-01-01. One display fault is known: the time and date of a match were cut off.
+  It is fixed on dev and not yet in an iPhone build. No iPhone model or iOS version is recorded. The first TestFlight build is 0.9.1, built on 2026-12-30 (05:17 UTC);
+  0.9.4 was built on 2026-12-31 (21:30 UTC). Both were uploaded after that, and the exact upload times are not recorded.
   Sign in with Google is switched on for the web in production since 2026-12-12. I have
   signed in with it since that day and it works, but that is my own report: no log or test in the repository records it. Sign in with Apple is tested only against locally signed test tokens, and the paid
   plans have not taken a real store purchase. No real ad has been served either: the AdMob account is approved, but the two apps wait for a public store listing.

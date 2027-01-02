@@ -62,7 +62,7 @@ FutIn has two environments:
   build uses it.
 
 The Android app is in the Google Play closed test with 12 testers (since 2026-12-11). The iPhone app is on
-TestFlight. Version 0.9.4 is in both tests. On iPhone it passed Apple's beta review and is open to external testers (App Store Connect, 2027-01-01). Testers use both apps (my statement on 2027-01-01). Apple has not approved it for the App Store, and no store has published the app. The source code is private. The architecture, the decisions and the evidence are public.
+TestFlight: the first build there is 0.9.1, built on 2026-12-30 and uploaded after that. Version 0.9.4 is in both tests. On iPhone it passed Apple's beta review on 2027-01-01 and is open to external testers (App Store Connect). Testers use both apps (my statement on 2027-01-01), and TestFlight showed 116 sessions for version 0.9.2 that day. Apple has not approved it for the App Store, and no store has published the app. The source code is private. The architecture, the decisions and the evidence are public.
 
 <!-- scorecard:summary -->
 | AWS, 2026-12-25 to 2026-12-31 (read 2027-01-01) | |
@@ -92,7 +92,7 @@ TestFlight. Version 0.9.4 is in both tests. On iPhone it passed Apple's beta rev
 | Pen test, 2026-12-08 (production stack on a development PC, not AWS) | 119 of 119 attacks blocked (sign-in, access between groups, injection, uploads, races, exposure), 0 server errors |
 
 **Not proven yet:** request numbers at real scale (5,175 requests in a week across both environments), an alarm for an
-outage that affected users, the detection time of the faster outage alarm (live in production since 2026-12-21, not measured), production with a larger group of users, and the app on iPhone and on more than one Android phone.
+outage that affected users, the detection time of the faster outage alarm (live in production since 2026-12-21, not measured), production with a larger group of users, and a recorded test of the app on a named iPhone model and on more than one Android phone.
 
 → [The full FutIn page: my DevOps work, all the evidence, the cost decision, what CI and the first deploy found, and what is not proven](showcase/4-fut-in.md)
 
@@ -213,10 +213,9 @@ I claim nothing that has not run. Each component README has its own table of wha
   experiments. Faults held for 15 and 30 minutes send pages to Alertmanager: in 223 s (errors) and 339 s (latency),
   after one hour of normal traffic. The game-day method is used on FutIn.
   *Ran on:* GitHub Actions; the method on FutIn. On AWS on 2026-12-21, a slow `/checkout` also failed 11.8% of
-  `/catalog` requests. I reproduced this on my machine: the requests never connected, and the service never saw them.
-  They were lost in Docker Desktop's port forwarding, which the test client used, not in the service. The same test on a Linux runner
-  without Docker Desktop lost nothing in 10 runs ([details](projects/07-sre-reliability-lab/README.md#on-aws)). *Not proven yet:* the same result on AWS, with a client that
-  does not use Docker Desktop.
+  `/catalog` requests. Repeated on 2027-01-02 (UTC): from a client inside AWS, 0 of 306 `/catalog` requests failed in three runs, so the service contains the fault.
+  From my machine some requests still never connected, with and without Docker Desktop, so they were lost on the way to AWS ([details](projects/07-sre-reliability-lab/README.md#on-aws)).
+  *Not proven yet:* which part of that path loses them.
 - **[08](projects/08-disaster-recovery-autopilot/README.md) DR autopilot.** 105 tests run against a real PostgreSQL. Three
   recovery drills have committed postmortem drafts. Real alerts from 04's Prometheus started two recoveries. A full server was lost and rebuilt on containers, with its data.
   Its backup ideas run on FutIn as shell scripts, and a lost dev server was rebuilt there with and without Ansible.
